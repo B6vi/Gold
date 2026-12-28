@@ -1,7 +1,8 @@
 {
   "enabledPlugins": {
     "claude-video-vision@claude-video-vision": true,
-    "gsap-skills@gsap-skills": true
+    "gsap-skills@gsap-skills": true,
+    "motion-skills@motion-skills": true
   },
   "extraKnownMarketplaces": {
     "claude-video-vision": {
@@ -14,6 +15,12 @@
       "source": {
         "source": "github",
         "repo": "greensock/gsap-skills"
+      }
+    },
+    "motion-skills": {
+      "source": {
+        "source": "github",
+        "repo": "iart-ai/motion-skills"
       }
     }
   }
