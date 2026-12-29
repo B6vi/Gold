@@ -8,6 +8,7 @@ const SHOP = {
   instagram: 'b6.vi',
   address: 'النجف الأشرف - السوق الكبير - قيصرية عبد علي ناجي',
   hours: 'من الساعة 11:00 صباحاً إلى 8:30 مساءً',
+  delivery: 'توصيل لجميع محافظات العراق', // اكتب '' لإخفائه
   addressReel: 'https://www.instagram.com/reel/DXb583fDNYp/',
   // سعر اليوم لمثقال عيار 21 بالدينار (مثال: 700000). اتركه null حتى يظهر "اتصل لمعرفة السعر"
   sellMithqal21: null,

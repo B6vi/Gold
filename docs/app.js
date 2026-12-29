@@ -34,7 +34,7 @@ const pages = {
   <div class="hero"><img src="img/hero.webp" width="2000" height="869" alt="" fetchpriority="high"><div>
     <h1>ذهب يليق بفرحتكم</h1><p>أطقم وأساور وقلادات إيطالية وإماراتية من سوق النجف الكبير</p>
     <div class="row"><a class="btn" href="#jewellery" data-cat="">تصفّح المجوهرات</a><a class="btn line" href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}راسلنا واتساب</a></div></div></div>
-  <div class="facts"><span>${ic('pin')}قيصرية عبد علي ناجي</span><span>${ic('clock')}${SHOP.hours}</span><span>${ic('phone')}<a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></span></div>
+  <div class="facts"><span>${ic('pin')}قيصرية عبد علي ناجي</span><span>${ic('clock')}${SHOP.hours}</span>${SHOP.delivery ? `<span>${ic('truck')}${SHOP.delivery}</span>` : ''}<span>${ic('phone')}<a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></span></div>
   <section><div class="head"><h2>قطع مختارة</h2><div class="nav"><button class="ic" data-rail="1" aria-label="السابق">${ic('prev')}</button><button class="ic" data-rail="-1" aria-label="التالي">${ic('next')}</button></div></div>
     <div class="rail" tabindex="0" aria-label="قطع مختارة">${ITEMS.filter(x => x.img).map(x => card(x)).join('')}</div>${showNote(ITEMS)}</section>
   <section><div class="head"><h2>تسوّق حسب القسم</h2></div><div class="cats">${catTiles()}</div></section>
@@ -74,7 +74,7 @@ const pages = {
   <h2>وين أشوف العيار على القطعة؟</h2><p>العيار ينختم عادةً داخل السوار أو الخاتم، أو على قفل القلادة: 875 لعيار 21، و750 لعيار 18.</p></div>`,
 
   questions: () => `<div class="page narrow"><h1>أسئلتكم</h1><p class="lead">اكتب سؤالك، ونفتح لك واتساب والرسالة جاهزة للإرسال.</p>
-  <form id="ask" class="stackb"><label>اسمك (اختياري)<input id="a-n" autocomplete="name"></label><label>سؤالك<textarea id="a-q" rows="5" required placeholder="مثال: عندكم توصيل للمحافظات؟"></textarea></label><a class="btn wa" id="a-go" ${ext} href="${wa('السلام عليكم')}">${ic('wa')}افتح واتساب بالسؤال</a></form></div>`,
+  <form id="ask" class="stackb"><label>اسمك (اختياري)<input id="a-n" autocomplete="name"></label><label>سؤالك<textarea id="a-q" rows="5" required placeholder="مثال: شكد أجور التوصيل للبصرة؟"></textarea></label><a class="btn wa" id="a-go" ${ext} href="${wa('السلام عليكم')}">${ic('wa')}افتح واتساب بالسؤال</a></form></div>`,
 
   about: () => `<div class="page"><div class="story"><div><h1>من نحن</h1><p>${SHOP.full} للمجوهرات، محل ${SHOP.owner} في النجف الأشرف، بالسوق الكبير، قيصرية عبد علي ناجي.</p>
   <p>نعرض الذهب الإيطالي مثل دوريكا وموناكو، والقطع الإماراتية، والأساور والبتوت. القطع الجديدة ننزلها أول بأول على إنستغرام مع الوزن.</p>
@@ -86,11 +86,12 @@ const pages = {
   <a href="tel:${SHOP.phone}">${ic('phone')}<span><b>اتصال</b><small><bdi dir="ltr">${SHOP.phone}</bdi></small></span></a>
   <a href="${insta}" ${ext}>${ic('insta')}<span><b>إنستغرام</b><small><bdi dir="ltr">@${SHOP.instagram}</bdi></small></span></a>
   <a href="${map}" ${ext}>${ic('pin')}<span><b>العنوان</b><small>${SHOP.address}</small></span></a>
+  ${SHOP.delivery ? `<div>${ic('truck')}<span><b>التوصيل</b><small>${SHOP.delivery}</small></span></div>` : ''}
   <div>${ic('clock')}<span><b>الدوام</b><small>${SHOP.hours}</small></span></div></div></div>`,
 
   item: x => { const more = ITEMS.filter(y => y !== x && y.img && y.c.some(c => x.c.includes(c))).slice(0, 4), est = x.w && SHOP.sellMithqal21;
   return `<div class="page"><a class="back" href="#jewellery">${ic('prev')}كل المجوهرات</a><div class="item"><div><div style="position:relative">${x.img ? `<div class="pic">${pic(x)}</div>` : `<a class="pic" href="${reel(x)}" ${ext}>${pic(x)}</a>`}${like(x)}</div></div>
-  <div><h1>${esc(x.n)}</h1><dl><dt>الوزن</dt><dd>${weightText(x)}</dd>${x.w ? `<dt>بالمثقال</dt><dd>${num(x.w / 5)}</dd>` : ''}<dt>الأقسام</dt><dd>${x.c.join('، ')}</dd><dt>السعر</dt><dd>${est ? num(x.w / 5 * SHOP.sellMithqal21, 0) + ' دينار تقريباً، بدون أجور الصياغة' : 'حسب سعر اليوم، اسألنا'}</dd></dl>
+  <div><h1>${esc(x.n)}</h1><dl><dt>الوزن</dt><dd>${weightText(x)}</dd>${x.w ? `<dt>بالمثقال</dt><dd>${num(x.w / 5)}</dd>` : ''}<dt>الأقسام</dt><dd>${x.c.join('، ')}</dd><dt>السعر</dt><dd>${est ? num(x.w / 5 * SHOP.sellMithqal21, 0) + ' دينار تقريباً، بدون أجور الصياغة' : 'حسب سعر اليوم، اسألنا'}</dd>${SHOP.delivery ? `<dt>التوصيل</dt><dd>${SHOP.delivery}</dd>` : ''}</dl>
   <div class="stackb"><a class="btn wa" href="${ask(x)}" ${ext}>${ic('wa')}استفسر عن هذه القطعة</a><a class="btn" href="${reel(x)}" ${ext}>${ic('play')}شاهد الفيديو الحقيقي</a><button class="btn line" data-copy="${reel(x)}">${ic('link')}انسخ رابط القطعة</button></div>${x.img && !x.real ? '<p class="note">الصورة توضيحية وليست صورة القطعة نفسها.</p>' : ''}</div></div>
   ${more.length ? `<section><div class="head"><h2>قطع قد تعجبك</h2></div><div class="grid">${more.map(y => card(y)).join('')}</div></section>` : ''}</div>` }
 };
