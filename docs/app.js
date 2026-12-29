@@ -6,7 +6,12 @@ const ic = i => `<svg aria-hidden="true"><use href="#i-${i}"/></svg>`;
 const wa = t => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
 const insta = `https://www.instagram.com/${SHOP.instagram}/`;
 const reel = x => `https://www.instagram.com/reel/${encodeURIComponent(x.reel)}/`;
-let ITEMS = [], settings = { cats: [], featured: null };
+let ITEMS = [], settings = { cats: [], featured: null, look: {} };
+// صور الواجهة: [الاسم، الوصف، الصورة الأصلية]
+const LOOK = [['hero', 'الصورة الكبيرة أول الموقع', 'hero.webp'], ['story1', 'الصفحة الرئيسية، التعريف بالمحل (1)', 'cuff.webp'], ['story2', 'الصفحة الرئيسية، التعريف بالمحل (2)', 'set.webp'], ['about1', 'صفحة من نحن (1)', 'trio.webp'], ['about2', 'صفحة من نحن (2)', 'neck.webp']];
+const HERO = { title: 'ذهب يليق بفرحتكم', text: 'أطقم وأساور وقلادات إيطالية وإماراتية من سوق النجف الكبير', story: 'محلنا بقيصرية عبد علي ناجي في النجف الأشرف. نعرض أطقم دوريكا وموناكو، وأساور وبتوت إيطالية، وقطع إماراتية مثل المرتعشة وكرسي جابر والتاج.' };
+const look = k => settings.look[k] || LOOK.find(l => l[0] === k)[2];
+const shopPic = k => `<img src="${src(look(k))}" data-f="${esc(look(k))}" width="800" height="960" loading="lazy" alt="${settings.look[k] ? 'من محل ' + SHOP.name : 'مجوهرات ذهب، صورة توضيحية'}">`;
 const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('قيصرية عبد علي ناجي السوق الكبير النجف');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
 const ext = 'target="_blank" rel="noopener"';
@@ -41,17 +46,17 @@ const visit = () => `<div class="dark"><h2>تفضلوا بزيارتنا</h2>
 
 const pages = {
   home: () => `
-  <div class="hero"><img src="img/hero.webp" width="2000" height="869" alt="" fetchpriority="high"><div>
-    <h1>ذهب يليق بفرحتكم</h1><p>أطقم وأساور وقلادات إيطالية وإماراتية من سوق النجف الكبير</p>
+  <div class="hero${settings.look.hero ? ' own' : ''}"><img src="${src(look('hero'))}" data-f="${esc(look('hero'))}" alt="" fetchpriority="high"><div>
+    <h1>${esc(settings.heroTitle || HERO.title)}</h1><p>${esc(settings.heroText || HERO.text)}</p>
     <div class="row"><a class="btn" href="#jewellery" data-cat="">تصفّح المجوهرات</a><a class="btn line" href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}راسلنا واتساب</a></div></div></div>
   <div class="facts"><span>${ic('pin')}قيصرية عبد علي ناجي</span><span>${ic('clock')}${SHOP.hours}</span>${SHOP.delivery ? `<span>${ic('truck')}${SHOP.delivery}</span>` : ''}<span>${ic('phone')}<a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></span></div>
   ${featured().length ? `<section><div class="head"><h2>قطع مختارة</h2><div class="nav"><button class="ic" data-rail="1" aria-label="السابق">${ic('prev')}</button><button class="ic" data-rail="-1" aria-label="التالي">${ic('next')}</button></div></div>
     <div class="rail" tabindex="0" aria-label="قطع مختارة">${featured().map(x => card(x)).join('')}</div>${showNote(featured())}</section>` : ''}
   <section><div class="head"><h2>تسوّق حسب القسم</h2></div><div class="cats">${catTiles()}</div></section>
   <section class="story"><div><h2>محمد علي الصائغ، بقلب السوق الكبير</h2>
-    <p>محلنا بقيصرية عبد علي ناجي في النجف الأشرف. نعرض أطقم دوريكا وموناكو، وأساور وبتوت إيطالية، وقطع إماراتية مثل المرتعشة وكرسي جابر والتاج.</p>
+    <p>${esc(settings.storyText || HERO.story)}</p>
     <a class="btn" href="#about">تعرّف علينا</a></div>
-    <div class="two"><img src="img/cuff.webp" width="800" height="960" loading="lazy" alt="أساور وخاتم ذهب، صورة توضيحية"><img src="img/set.webp" width="800" height="960" loading="lazy" alt="طقم ذهب، صورة توضيحية"></div></section>
+    <div class="two">${shopPic('story1')}${shopPic('story2')}</div></section>
   <section><div class="head"><div><h2>قبل ما تشتري</h2><p>اعرف كيف ينحسب سعر القطعة والفرق بين العيارات.</p></div></div>
     <div class="row"><a class="btn line" href="#guide">دليل الذهب</a><a class="btn line" href="#gold-price">حاسبة السعر</a><a class="btn line" href="#questions">اسأل الصائغ</a></div></section>
   ${visit()}`,
@@ -89,14 +94,14 @@ const pages = {
   about: () => `<div class="page"><div class="story"><div><h1>من نحن</h1><p>${SHOP.full} للمجوهرات، محل ${SHOP.owner} في النجف الأشرف، بالسوق الكبير، قيصرية عبد علي ناجي.</p>
   <p>نعرض الذهب الإيطالي مثل دوريكا وموناكو، والقطع الإماراتية، والأساور والبتوت. القطع الجديدة ننزلها أول بأول على إنستغرام مع الوزن.</p>
   <div class="row"><a class="btn" href="${insta}" ${ext}>${ic('insta')}تابعنا على إنستغرام</a><a class="btn line" href="#contact">تواصل معنا</a></div></div>
-  <div class="two"><img src="img/trio.webp" width="800" height="960" alt="أساور ذهب، صورة توضيحية"><img src="img/neck.webp" width="800" height="960" alt="قلادة ذهب، صورة توضيحية"></div></div>${visit()}</div>`,
+  <div class="two">${shopPic('about1')}${shopPic('about2')}</div></div>${visit()}</div>`,
 
   admin: () => { const t = token(); return `<div class="page narrow"><h1>إدارة المحل</h1><p class="lead">هذه الصفحة لصاحب المحل فقط.</p>
   ${t ? `<h2>سعر اليوم</h2><form id="p-form" class="stackb"><div class="calc" style="grid-template-columns:1fr 1fr;margin:0"><label>سعر البيع للمثقال بالدينار<input id="p-s" inputmode="decimal" autocomplete="off" value="${price.sell || ''}"></label>
     <label>سعر الشراء للمثقال بالدينار<input id="p-b" inputmode="decimal" autocomplete="off" value="${price.buy || ''}"></label></div>
     <output id="p-out"></output><button class="btn" id="p-go">احفظ السعر</button><p id="p-msg" role="status"></p></form>
     <p class="note">السعر لعيار 21، والمثقال 5 غرام. اترك الخانة فارغة إذا تريد يظهر "اتصل بنا".</p>
-    <section><h2>الصفحة الرئيسية</h2><div class="ways" style="margin-top:16px"><a href="#cats"><span><b>الأقسام</b><small>أضف، غيّر الاسم، رتّب، أو احذف</small></span></a><a href="#featured"><span><b>قطع مختارة</b><small>اختر القطع اللي تظهر أول الموقع ورتّبها</small></span></a></div></section>
+    <section><h2>الصفحة الرئيسية</h2><div class="ways" style="margin-top:16px"><a href="#look"><span><b>صور وكلام الواجهة</b><small>الصورة الكبيرة أول الموقع، والعنوان، وصور التعريف بالمحل</small></span></a><a href="#cats"><span><b>الأقسام</b><small>أضف، غيّر الاسم، رتّب، أو احذف</small></span></a><a href="#featured"><span><b>قطع مختارة</b><small>اختر القطع اللي تظهر أول الموقع ورتّبها</small></span></a></div></section>
     <section><div class="head"><div><h2>القطع</h2><p>${ITEMS.length} قطعة بالموقع</p></div><a class="btn" href="#edit-new">أضف قطعة</a></div>
     <div class="ways">${ITEMS.map(x => `<a href="#edit-${esc(x.id)}"><span class="thumb">${x.imgs.length ? photo(x, x.imgs[0]) : ''}</span><span><b>${esc(x.n)}</b><small>${weightText(x)}، ${x.m ? `الأجور ${num(x.m, 0)} ${x.per === 'piece' ? 'للقطعة' : 'للغرام'}` : 'بدون أجور محددة'}${x.demo ? '، صورة توضيحية' : ''}</small></span></a>`).join('')}</div></section>
     <button class="btn line" id="p-exit" style="margin-top:32px">تسجيل الخروج من هذا الجهاز</button>`
@@ -116,6 +121,11 @@ const pages = {
   <label>رابط فيديو إنستغرام (اختياري)<input id="e-r" dir="ltr" autocomplete="off" value="${x?.reel ? esc(reel(x)) : ''}"></label>
   <button class="btn" id="e-go">${x ? 'احفظ التعديل' : 'أضف القطعة للموقع'}</button><p id="e-msg" role="status"></p></form>
   ${x ? '<button class="btn line danger" id="e-del">احذف القطعة</button>' : ''}</div>` },
+
+  look: () => token() ? `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>صور وكلام الواجهة</h1><p class="lead">اختر الصورة وشوف شكلها هنا، وبعدها اضغط احفظ.</p>
+  <form id="l-form" class="stackb"><label>العنوان الكبير<input id="l-t" maxlength="50" autocomplete="off" value="${esc(settings.heroTitle || HERO.title)}"></label><label>الكلام تحت العنوان<textarea id="l-x" rows="2" maxlength="140">${esc(settings.heroText || HERO.text)}</textarea></label>
+  <label>التعريف بالمحل بالصفحة الرئيسية<textarea id="l-s" rows="4" maxlength="400">${esc(settings.storyText || HERO.story)}</textarea></label>
+  <div id="l-pics" class="stackb"></div><button class="btn" id="l-go">احفظ الواجهة</button><p id="s-msg" role="status"></p></form></div>` : pages.admin(),
 
   cats: () => token() ? `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>الأقسام</h1><p class="lead">الترتيب هنا هو نفسه بالموقع. القسم اللي ما بيه قطع ما يظهر للزبائن.</p>
   <div id="rows" class="ways"></div><div class="stackb"><button class="btn line" id="c-add">أضف قسم</button><button class="btn" id="c-go">احفظ الأقسام</button><p id="s-msg" role="status"></p></div></div>` : pages.admin(),
@@ -237,7 +247,7 @@ async function loadItems() {
   ITEMS = clean(await r.json());
 }
 async function loadSettings() {
-  const use = s => { settings = { cats: Array.isArray(s.cats) ? s.cats : [], featured: Array.isArray(s.featured) ? s.featured : null } };
+  const use = s => { settings = { ...s, look: s.look || {}, cats: Array.isArray(s.cats) ? s.cats : [], featured: Array.isArray(s.featured) ? s.featured : null } };
   if (token()) try { return use(JSON.parse(un64((await api(`/contents/${SHOP.folder}settings.json?ref=${SHOP.branch}`)).content))) } catch {}
   try { const r = await fetch('settings.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (r.ok) use(await r.json()) } catch {}
 }
@@ -279,15 +289,44 @@ function saveFeatured() {
   const pick = [...rows];
   saveSettings($('#h-go'), 'Update featured items', async read => [['settings.json', b64(JSON.stringify({ ...await read('settings.json'), featured: pick }))]], () => { settings.featured = pick });
 }
+let looks = {}; // صورة جديدة (data URL) أو null لإرجاع الأصلية
+function drawLook() {
+  $('#l-pics').innerHTML = LOOK.map(([k, t, d]) => { const own = k in looks ? looks[k] : settings.look[k];
+    return `<div class="group look"><b>${t}</b><div class="${k === 'hero' ? 'wide' : 'tall'}"><img src="${looks[k] || src(own || d)}" ${looks[k] ? '' : `data-f="${esc(own || d)}"`} alt="${t}"></div>
+    <div class="row"><label class="btn line" for="l-${k}">غيّر الصورة</label><input id="l-${k}" data-look="${k}" class="hide" type="file" accept="image/*">${own ? `<button type="button" class="btn line" data-back="${k}">رجّع الأصلية</button>` : ''}</div></div>` }).join('');
+}
+async function pickLook(k, file) {
+  const m = $('#s-msg'), b = $('#l-go'); if (!file) return;
+  b.disabled = true; m.textContent = 'جاري تجهيز الصورة';
+  try { const u = await shrink(file, k === 'hero' ? 2000 : 1200); if (!$('#l-pics')) return; looks[k] = u; drawLook(); m.textContent = 'الصورة جاهزة. اضغط احفظ الواجهة.' }
+  catch { m.textContent = 'ما انفتحت الصورة. جرّب صورة JPG أو PNG.' }
+  b.disabled = false;
+}
+function saveLook() {
+  const t = $('#l-t').value.trim(), x = $('#l-x').value.trim(), y = $('#l-s').value.trim(), stamp = Date.now().toString(36), mine = { ...looks }; let set, add;
+  saveSettings($('#l-go'), 'Update home page look', async read => {
+    set = { ...await read('settings.json') }; const old = set.look || {}, next = { ...old }, files = []; add = {};
+    for (const [k, u] of Object.entries(mine)) {
+      if (old[k]) files.push(['img/' + old[k], null]);
+      delete next[k];
+      if (u) { next[k] = `u-look-${k}-${stamp}.jpg`; add[next[k]] = u; files.push(['img/' + next[k], u.split(',')[1]]) }
+    }
+    set.look = next; delete set.heroTitle; delete set.heroText; delete set.storyText;
+    if (t && t !== HERO.title) set.heroTitle = t;
+    if (x && x !== HERO.text) set.heroText = x;
+    if (y && y !== HERO.story) set.storyText = y;
+    return [['settings.json', b64(JSON.stringify(set))], ...files];
+  }, () => { Object.assign(fresh, add); settings.look = set.look; settings.heroTitle = set.heroTitle; settings.heroText = set.heroText; settings.storyText = set.storyText });
+}
 function drawShots() {
   $('#e-pics').innerHTML = shots.map((s, i) => `<div class="thumb big"><img src="${s.url || src(s.f)}" data-f="${esc(s.f || '')}" alt="صورة ${i + 1}">${i ? `<button type="button" data-first="${i}">خليها الرئيسية</button>` : '<span>الرئيسية</span>'}<button type="button" data-drop="${i}">احذف</button></div>`).join('');
 }
 // تصغير الصورة قبل الرفع، وهذا هم يشيل معلومات الموقع الجغرافي منها
-async function shrink(file) {
+async function shrink(file, max = 1500) {
   const url = URL.createObjectURL(file), im = new Image();
   try {
     im.src = url; await im.decode();
-    const k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
     c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
     return c.toDataURL('image/jpeg', .84);
@@ -367,6 +406,7 @@ function route(first) {
   if (name === 'jewellery') list();
   if (name === 'gold-price') { calc(); spot() }
   if (name === 'admin' && token()) preview();
+  if (name === 'look' && token()) { looks = {}; drawLook() }
   if (name === 'cats' && token()) { rows = cats().map(c => ({ o: c, n: c })); drawCats() }
   if (name === 'featured' && token()) { rows = featured().map(x => x.id); drawFeatured() }
   if (name === 'edit' && token()) { shots = (editing?.imgs || []).map(f => ({ f })); drawShots(); editPreview() }
@@ -399,14 +439,15 @@ app.addEventListener('input', e => {
   if (/^e-[wkm]$|^e-per$/.test(i)) editPreview();
   if (i.startsWith('a-')) $('#a-go').href = wa(`السلام عليكم${$('#a-n').value ? '، أنا ' + $('#a-n').value : ''}\n${$('#a-q').value}`);
 });
-app.addEventListener('submit', e => { e.preventDefault(); ({ ask: () => $('#a-go').click(), 'p-form': savePrice, 't-form': login, 'e-form': saveItem })[e.target.id]?.() });
-app.addEventListener('change', e => { if (e.target.id === 'e-file') { const l = [...e.target.files]; e.target.value = ''; addShots(l) } });
+app.addEventListener('submit', e => { e.preventDefault(); ({ ask: () => $('#a-go').click(), 'p-form': savePrice, 't-form': login, 'e-form': saveItem, 'l-form': saveLook })[e.target.id]?.() });
+app.addEventListener('change', e => { if (e.target.dataset.look) return pickLook(e.target.dataset.look, e.target.files[0]); if (e.target.id === 'e-file') { const l = [...e.target.files]; e.target.value = ''; addShots(l) } });
 app.addEventListener('click', e => {
   const { id, dataset: d } = e.target;
   if (id === 'p-exit') { store.set('mn-admin', ''); route() }
   if (id === 'e-del') removeItem();
   const up = e.target.closest('[data-move]')?.dataset;
   if (up) { const i = +up.i, j = i + +up.move; [rows[i], rows[j]] = [rows[j], rows[i]]; redraw(); (document.querySelector(`[data-i="${j}"][data-move="${up.move}"]:not(:disabled)`) || document.querySelector(`[data-i="${j}"][data-move]:not(:disabled)`))?.focus() }
+  if (d.back) { looks[d.back] = null; drawLook() }
   if (d.cut) { rows.splice(d.cut, 1); redraw() }
   if (d.pick) { rows.push(d.pick); redraw() }
   if (id === 'c-add') { rows.push({ o: null, n: '' }); redraw(); $('#rows').lastElementChild.querySelector('input').focus() }

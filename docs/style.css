@@ -148,3 +148,6 @@ fieldset{border:0;padding:0;margin:8px 0}legend{font-weight:500;padding:0 0 8px}
 .danger{color:#a32318;margin-top:24px;width:100%}[data-theme=dark] .danger{color:#ff9c90}
 .ways .line-row{gap:10px;padding:12px;flex-wrap:wrap}.line-row label,.line-row .grow{flex:1 1 130px}.line-row label{font-size:14px;color:var(--mut)}.line-row input{color:var(--ink)}
 .moves{display:flex;gap:6px}.moves svg{width:20px;height:20px;color:inherit}.ic:disabled{opacity:.35;cursor:default}.line-row .btn{min-height:44px;padding:6px 14px}
+.hero.own img{height:100%;object-position:50% 40%}.hero.own::after{inset:25% 0 0;background:linear-gradient(transparent,#17100ad9 48%)}
+.look{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);position:relative}.look img{width:100%;height:100%;object-fit:cover;border-radius:10px}.wide{aspect-ratio:16/10}.tall{width:150px;aspect-ratio:5/6}
+.story img{width:100%;aspect-ratio:5/6;object-fit:cover}
