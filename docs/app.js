@@ -5,7 +5,8 @@ const num = (n, d = 2) => n.toLocaleString('en-US', { maximumFractionDigits: d }
 const ic = i => `<svg aria-hidden="true"><use href="#i-${i}"/></svg>`;
 const wa = t => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
 const insta = `https://www.instagram.com/${SHOP.instagram}/`;
-const reel = x => x.reel ? `https://www.instagram.com/reel/${x.reel}/` : insta;
+const reel = x => `https://www.instagram.com/reel/${encodeURIComponent(x.reel)}/`;
+let ITEMS = [];
 const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('قيصرية عبد علي ناجي السوق الكبير النجف');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
 const ext = 'target="_blank" rel="noopener"';
@@ -13,19 +14,26 @@ const ext = 'target="_blank" rel="noopener"';
 let price = { sell: null, buy: null, updated: null };
 let favs = store.get('mn-favs', []), cat = '', weight = '', q = '', spotOz = null;
 const weightText = x => x.w ? num(x.w) + ' غم' : 'الوزن عند الاستفسار';
-const ask = x => wa(`السلام عليكم، أستفسر عن: ${x.n}${x.w ? ` (${num(x.w)} غم)` : ''}\n${reel(x)}`);
+const ask = x => wa(`السلام عليكم، أستفسر عن: ${x.n}${x.w ? ` (${num(x.w)} غم)` : ''}\n${x.reel ? reel(x) : link(x)}`);
 
-const pic = x => x.img
-  ? `<img src="img/${esc(x.img)}" width="800" height="960" loading="lazy" alt="${esc(x.n)}${x.real ? '' : '، صورة توضيحية'}">`
-  : `<span class="vid"><i>${ic('play')}</i>شاهد القطعة بالفيديو</span>`;
-const like = x => `<button class="ic like" data-fav="${x.id}" aria-pressed="${favs.includes(x.id)}" aria-label="أضف ${esc(x.n)} إلى المفضلة">${ic('heart')}</button>`;
-const card = (x, full) => `<article class="card"><div style="position:relative"><a class="pic" href="#item-${x.id}">${pic(x)}</a>${like(x)}</div>
-  <h3><a href="#item-${x.id}">${esc(x.n)}</a></h3><small>${weightText(x)}</small>
-  ${full ? `<div class="row"><a class="btn wa" href="${ask(x)}" ${ext} aria-label="استفسر عن ${esc(x.n)} عبر واتساب">${ic('wa')}<span>استفسر</span></a><a class="btn line" href="${reel(x)}" ${ext} aria-label="فيديو ${esc(x.n)}">${ic('play')}<span>الفيديو</span></a></div>` : ''}</article>`;
-const note = '<p class="note">الصور توضيحية. القطعة الحقيقية تشوفها بفيديو إنستغرام المرفق مع كل قطعة.</p>';
-const showNote = l => l.some(x => x.img && !x.real) ? note : '';
-const catTiles = () => CATS.map((c, i) => `<a href="#jewellery" data-cat="${c}"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-${i}"/></svg>${c}</a>`).join('') + `<a class="all" href="#jewellery" data-cat=""><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-5"/></svg>كل القطع</a>`;
+const cats = () => [...new Set([...CATS, ...ITEMS.flatMap(x => x.c)])];
+const link = x => location.origin + location.pathname + '#item-' + x.id;
+const fresh = {}; // صور انرفعت الآن وبعدها ما وصلت للموقع المنشور
+const src = f => esc(fresh[f] || 'img/' + f);
+const photo = (x, f) => `<img src="${src(f)}" data-f="${esc(f)}" width="800" height="960" loading="lazy" alt="${esc(x.n)}${x.demo ? '، صورة توضيحية' : ''}">`;
+const pic = x => x.imgs.length ? photo(x, x.imgs[0]) : `<span class="vid"><i>${ic(x.reel ? 'play' : 'heart')}</i>${x.reel ? 'شاهد القطعة بالفيديو' : 'الصورة قريباً'}</span>`;
+// السعر التقريبي: الذهب عيار 21 + أجور الموديل
+const making = x => x.m ? x.per === 'piece' ? x.m : x.m * (x.w || 0) : 0;
+const total = x => x.w && price.sell && (!x.k || x.k === 21) ? x.w / 5 * price.sell + making(x) : 0;
+const like = x => `<button class="ic like" data-fav="${esc(x.id)}" aria-pressed="${favs.includes(x.id)}" aria-label="أضف ${esc(x.n)} إلى المفضلة">${ic('heart')}</button>`;
+const card = (x, full) => `<article class="card"><div style="position:relative"><a class="pic" href="#item-${esc(x.id)}">${pic(x)}</a>${like(x)}</div>
+  <h3><a href="#item-${esc(x.id)}">${esc(x.n)}</a></h3><small>${weightText(x)}</small>
+  ${full ? `<div class="row"><a class="btn wa" href="${ask(x)}" ${ext} aria-label="استفسر عن ${esc(x.n)} عبر واتساب">${ic('wa')}<span>استفسر</span></a>${x.reel ? `<a class="btn line" href="${reel(x)}" ${ext} aria-label="فيديو ${esc(x.n)}">${ic('play')}<span>الفيديو</span></a>` : ''}</div>` : ''}</article>`;
+const note = '<p class="note">بعض الصور توضيحية. القطعة الحقيقية تشوفها بفيديو إنستغرام المرفق معها.</p>';
+const showNote = l => l.some(x => x.demo) ? note : '';
+const catTiles = () => cats().map((c, i) => `<a href="#jewellery" data-cat="${esc(c)}"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-${i < CATS.length ? i : 5}"/></svg>${esc(c)}</a>`).join('') + `<a class="all" href="#jewellery" data-cat=""><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-5"/></svg>كل القطع</a>`;
 
+const featured = () => ITEMS.filter(x => x.imgs.length).slice(0, 10);
 const visit = () => `<div class="dark"><h2>تفضلوا بزيارتنا</h2>
   <p>${ic('pin')}${SHOP.address}</p><p>${ic('clock')}${SHOP.hours}</p>
   <div class="row"><a class="btn" href="${map}" ${ext}>افتح الخريطة</a><a class="btn line" href="${SHOP.addressReel}" ${ext}>${ic('play')}فيديو الوصول للمحل</a></div></div>`;
@@ -37,7 +45,7 @@ const pages = {
     <div class="row"><a class="btn" href="#jewellery" data-cat="">تصفّح المجوهرات</a><a class="btn line" href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}راسلنا واتساب</a></div></div></div>
   <div class="facts"><span>${ic('pin')}قيصرية عبد علي ناجي</span><span>${ic('clock')}${SHOP.hours}</span>${SHOP.delivery ? `<span>${ic('truck')}${SHOP.delivery}</span>` : ''}<span>${ic('phone')}<a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></span></div>
   <section><div class="head"><h2>قطع مختارة</h2><div class="nav"><button class="ic" data-rail="1" aria-label="السابق">${ic('prev')}</button><button class="ic" data-rail="-1" aria-label="التالي">${ic('next')}</button></div></div>
-    <div class="rail" tabindex="0" aria-label="قطع مختارة">${ITEMS.filter(x => x.img).map(x => card(x)).join('')}</div>${showNote(ITEMS)}</section>
+    <div class="rail" tabindex="0" aria-label="قطع مختارة">${featured().map(x => card(x)).join('')}</div>${showNote(featured())}</section>
   <section><div class="head"><h2>تسوّق حسب القسم</h2></div><div class="cats">${catTiles()}</div></section>
   <section class="story"><div><h2>محمد علي الصائغ، بقلب السوق الكبير</h2>
     <p>محلنا بقيصرية عبد علي ناجي في النجف الأشرف. نعرض أطقم دوريكا وموناكو، وأساور وبتوت إيطالية، وقطع إماراتية مثل المرتعشة وكرسي جابر والتاج.</p>
@@ -48,12 +56,12 @@ const pages = {
   ${visit()}`,
 
   jewellery: () => `<div class="page"><h1>مجوهراتنا</h1><p class="lead">اختر القسم أو الوزن، واستفسر عن أي قطعة مباشرة.</p>
-  <div class="filters"><label>القسم<select id="f-cat"><option value="">كل الأقسام</option>${CATS.map(c => `<option ${c === cat ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+  <div class="filters"><label>القسم<select id="f-cat"><option value="">كل الأقسام</option>${cats().map(c => `<option ${c === cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
   <label>الوزن<select id="f-w">${[['', 'كل الأوزان'], ['0-40', 'أقل من 40 غم'], ['40-60', 'من 40 إلى 60 غم'], ['60-999', 'أكثر من 60 غم']].map(([v, t]) => `<option value="${v}" ${v === weight ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
   <label>بحث<input id="f-q" type="search" placeholder="مثال: دوريكا" value="${esc(q)}"></label></div><div id="list"></div></div>`,
 
   favorites: () => { const l = ITEMS.filter(x => favs.includes(x.id)); return `<div class="page"><h1>المفضلة</h1><p class="lead">القطع اللي حفظتها على هذا الجهاز.</p>
-  ${l.length ? `<div class="grid">${l.map(x => card(x, 1)).join('')}</div><div class="mid"><a class="btn wa" ${ext} href="${wa('السلام عليكم، أستفسر عن هذه القطع:\n' + l.map(x => `- ${x.n}${x.w ? ` (${num(x.w)} غم)` : ''} ${reel(x)}`).join('\n'))}">${ic('wa')}استفسر عنها كلها</a></div>`
+  ${l.length ? `<div class="grid">${l.map(x => card(x, 1)).join('')}</div><div class="mid"><a class="btn wa" ${ext} href="${wa('السلام عليكم، أستفسر عن هذه القطع:\n' + l.map(x => `- ${x.n}${x.w ? ` (${num(x.w)} غم)` : ''} ${x.reel ? reel(x) : link(x)}`).join('\n'))}">${ic('wa')}استفسر عنها كلها</a></div>`
     : `<div class="empty"><p>ما حفظت أي قطعة بعد. اضغط علامة القلب على القطعة حتى تلقاها هنا.</p><a class="btn" href="#jewellery">تصفّح المجوهرات</a></div>`}</div>` },
 
   'gold-price': () => { const box = (t, m) => `<div><h3>${t}</h3>${m ? `<strong>${num(m, 0)}</strong><small>دينار للمثقال (5 غم)</small><strong>${num(m / 5, 0)}</strong><small>دينار للغرام</small>` : '<strong>اتصل بنا</strong><small>لمعرفة سعر اليوم</small>'}</div>`;
@@ -82,12 +90,30 @@ const pages = {
   <div class="row"><a class="btn" href="${insta}" ${ext}>${ic('insta')}تابعنا على إنستغرام</a><a class="btn line" href="#contact">تواصل معنا</a></div></div>
   <div class="two"><img src="img/trio.webp" width="800" height="960" alt="أساور ذهب، صورة توضيحية"><img src="img/neck.webp" width="800" height="960" alt="قلادة ذهب، صورة توضيحية"></div></div>${visit()}</div>`,
 
-  admin: () => { const t = token(); return `<div class="page narrow"><h1>سعر اليوم</h1><p class="lead">هذه الصفحة لصاحب المحل فقط.</p>
-  ${t ? `<form id="p-form" class="stackb"><div class="calc" style="grid-template-columns:1fr 1fr;margin:0"><label>سعر البيع للمثقال بالدينار<input id="p-s" inputmode="decimal" autocomplete="off" value="${price.sell || ''}"></label>
+  admin: () => { const t = token(); return `<div class="page narrow"><h1>إدارة المحل</h1><p class="lead">هذه الصفحة لصاحب المحل فقط.</p>
+  ${t ? `<h2>سعر اليوم</h2><form id="p-form" class="stackb"><div class="calc" style="grid-template-columns:1fr 1fr;margin:0"><label>سعر البيع للمثقال بالدينار<input id="p-s" inputmode="decimal" autocomplete="off" value="${price.sell || ''}"></label>
     <label>سعر الشراء للمثقال بالدينار<input id="p-b" inputmode="decimal" autocomplete="off" value="${price.buy || ''}"></label></div>
     <output id="p-out"></output><button class="btn" id="p-go">احفظ السعر</button><p id="p-msg" role="status"></p></form>
-    <p class="note">السعر لعيار 21، والمثقال 5 غرام. اترك الخانة فارغة إذا تريد يظهر "اتصل بنا".</p><button class="btn line" id="p-exit">تسجيل الخروج من هذا الجهاز</button>`
+    <p class="note">السعر لعيار 21، والمثقال 5 غرام. اترك الخانة فارغة إذا تريد يظهر "اتصل بنا".</p>
+    <section><div class="head"><div><h2>القطع</h2><p>${ITEMS.length} قطعة بالموقع</p></div><a class="btn" href="#edit-new">أضف قطعة</a></div>
+    <div class="ways">${ITEMS.map(x => `<a href="#edit-${esc(x.id)}"><span class="thumb">${x.imgs.length ? photo(x, x.imgs[0]) : ''}</span><span><b>${esc(x.n)}</b><small>${weightText(x)}، ${x.m ? `الأجور ${num(x.m, 0)} ${x.per === 'piece' ? 'للقطعة' : 'للغرام'}` : 'بدون أجور محددة'}${x.demo ? '، صورة توضيحية' : ''}</small></span></a>`).join('')}</div></section>
+    <button class="btn line" id="p-exit" style="margin-top:32px">تسجيل الخروج من هذا الجهاز</button>`
   : `<form id="t-form" class="stackb"><label>رمز الدخول<input id="t-in" type="password" autocomplete="off" required></label><button class="btn" id="t-go">دخول</button><p id="t-msg" role="status"></p></form><p class="note">الرمز تكتبه مرة وحدة، وينحفظ على هذا الجهاز فقط.</p>`}</div>` },
+
+  edit: x => { if (!token()) return pages.admin(); const y = x || { n: '', c: [], imgs: [], k: 21 }; return `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>${x ? 'تعديل القطعة' : 'قطعة جديدة'}</h1>
+  <form id="e-form" class="stackb" novalidate><div class="group"><b>الصور</b><div id="e-pics"></div><label class="btn line" for="e-file">اختر صور من الموبايل</label><input id="e-file" class="hide" type="file" accept="image/*" multiple>
+    <small>أول صورة هي الرئيسية. الأفضل تكون طولية.</small></div>
+  <label>اسم القطعة<input id="e-n" maxlength="80" autocomplete="off" value="${esc(y.n)}" placeholder="مثال: طقم دوريكا"></label>
+  <div class="calc" style="grid-template-columns:1fr 1fr;margin:0"><label>الوزن بالغرام<input id="e-w" inputmode="decimal" autocomplete="off" value="${y.w || ''}" placeholder="مثال: 42.5"></label>
+  <label>العيار<select id="e-k">${[['', 'غير محدد'], [21, 21], [18, 18], [22, 22], [24, 24]].map(([v, t]) => `<option value="${v}" ${v === (y.k || '') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+  <label>أجور الصياغة بالدينار<input id="e-m" inputmode="decimal" autocomplete="off" value="${y.m || ''}" placeholder="اختياري"></label>
+  <label>الأجور تنحسب<select id="e-per"><option value="gram">لكل غرام</option><option value="piece" ${y.per === 'piece' ? 'selected' : ''}>للقطعة كاملة</option></select></label></div>
+  <output id="e-out"></output>
+  <fieldset><legend>الأقسام</legend><div class="row">${cats().map(c => `<label class="chip"><input type="checkbox" name="cat" value="${esc(c)}" ${y.c.includes(c) ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}</div></fieldset>
+  <label>قسم جديد (اختياري)<input id="e-c" maxlength="24" autocomplete="off" placeholder="مثال: تراجي"></label>
+  <label>رابط فيديو إنستغرام (اختياري)<input id="e-r" dir="ltr" autocomplete="off" value="${x?.reel ? esc(reel(x)) : ''}"></label>
+  <button class="btn" id="e-go">${x ? 'احفظ التعديل' : 'أضف القطعة للموقع'}</button><p id="e-msg" role="status"></p></form>
+  ${x ? '<button class="btn line danger" id="e-del">احذف القطعة</button>' : ''}</div>` },
 
   contact: () => `<div class="page narrow"><h1>تواصل معنا</h1><p class="lead">محمد علي يجاوبكم على الاتصال والرسائل.</p><div class="ways">
   <a href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}<span><b>واتساب</b><small><bdi dir="ltr">${SHOP.phone}</bdi></small></span></a>
@@ -97,10 +123,10 @@ const pages = {
   ${SHOP.delivery ? `<div>${ic('truck')}<span><b>التوصيل</b><small>${SHOP.delivery}</small></span></div>` : ''}
   <div>${ic('clock')}<span><b>الدوام</b><small>${SHOP.hours}</small></span></div></div></div>`,
 
-  item: x => { const more = ITEMS.filter(y => y !== x && y.img && y.c.some(c => x.c.includes(c))).slice(0, 4), est = x.w && price.sell;
-  return `<div class="page"><a class="back" href="#jewellery">${ic('prev')}كل المجوهرات</a><div class="item"><div><div style="position:relative">${x.img ? `<div class="pic">${pic(x)}</div>` : `<a class="pic" href="${reel(x)}" ${ext}>${pic(x)}</a>`}${like(x)}</div></div>
-  <div><h1>${esc(x.n)}</h1><dl><dt>الوزن</dt><dd>${weightText(x)}</dd>${x.w ? `<dt>بالمثقال</dt><dd>${num(x.w / 5)}</dd>` : ''}<dt>الأقسام</dt><dd>${x.c.join('، ')}</dd><dt>السعر</dt><dd>${est ? num(x.w / 5 * price.sell, 0) + ' دينار تقريباً، بدون أجور الصياغة' : 'حسب سعر اليوم، اسألنا'}</dd>${SHOP.delivery ? `<dt>التوصيل</dt><dd>${SHOP.delivery}</dd>` : ''}</dl>
-  <div class="stackb"><a class="btn wa" href="${ask(x)}" ${ext}>${ic('wa')}استفسر عن هذه القطعة</a><a class="btn" href="${reel(x)}" ${ext}>${ic('play')}شاهد الفيديو الحقيقي</a><button class="btn line" data-copy="${reel(x)}">${ic('link')}انسخ رابط القطعة</button></div>${x.img && !x.real ? '<p class="note">الصورة توضيحية وليست صورة القطعة نفسها.</p>' : ''}</div></div>
+  item: x => { const more = ITEMS.filter(y => y !== x && y.imgs.length && y.c.some(c => x.c.includes(c))).slice(0, 4), est = total(x);
+  return `<div class="page"><a class="back" href="#jewellery">${ic('prev')}كل المجوهرات</a><div class="item"><div><div style="position:relative">${x.imgs.length > 1 ? `<div class="shots" tabindex="0" aria-label="صور ${esc(x.n)}">${x.imgs.map(f => `<div class="pic">${photo(x, f)}</div>`).join('')}</div>` : x.imgs.length || !x.reel ? `<div class="pic">${pic(x)}</div>` : `<a class="pic" href="${reel(x)}" ${ext}>${pic(x)}</a>`}${like(x)}</div></div>
+  <div><h1>${esc(x.n)}</h1><dl><dt>الوزن</dt><dd>${weightText(x)}</dd>${x.w ? `<dt>بالمثقال</dt><dd>${num(x.w / 5)}</dd>` : ''}${x.k ? `<dt>العيار</dt><dd>${x.k}</dd>` : ''}${x.c.length ? `<dt>الأقسام</dt><dd>${esc(x.c.join('، '))}</dd>` : ''}<dt>السعر</dt><dd>${est ? num(est, 0) + ' دينار تقريباً، ' + (x.m ? 'شامل أجور الصياغة' : 'بدون أجور الصياغة') : 'حسب سعر اليوم، اسألنا'}</dd>${SHOP.delivery ? `<dt>التوصيل</dt><dd>${SHOP.delivery}</dd>` : ''}</dl>
+  <div class="stackb"><a class="btn wa" href="${ask(x)}" ${ext}>${ic('wa')}استفسر عن هذه القطعة</a>${x.reel ? `<a class="btn" href="${reel(x)}" ${ext}>${ic('play')}شاهد الفيديو</a>` : ''}<button class="btn line" data-copy="${esc(link(x))}">${ic('link')}انسخ رابط القطعة</button></div>${x.demo ? '<p class="note">الصورة توضيحية وليست صورة القطعة نفسها.</p>' : ''}</div></div>
   ${more.length ? `<section><div class="head"><h2>قطع قد تعجبك</h2></div><div class="grid">${more.map(y => card(y)).join('')}</div></section>` : ''}</div>` }
 };
 
@@ -133,15 +159,15 @@ const usePrice = p => {
   price = fresh ? { sell: ok(p.sell), buy: ok(p.buy), updated: p.sell || p.buy ? p.updated : null } : { sell: null, buy: null, updated: null };
 };
 async function loadPrice() {
+  if (token()) try { return usePrice(JSON.parse(un64((await api(`/contents/${SHOP.folder}price.json?ref=${SHOP.branch}`)).content))) } catch {}
   try {
     const r = await fetch('price.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' });
     if (!r.ok) return;
     usePrice(await r.json());
-    if (price.updated && /^#(gold-price|item-)/.test(location.hash)) route(true);
   } catch {}
 }
 const gh = (path, o = {}) => fetch('https://api.github.com/repos/' + SHOP.repo + path, { ...o, cache: 'no-store', headers: { Authorization: 'Bearer ' + (o.token || token()), Accept: 'application/vnd.github+json' } });
-const why = s => s === 401 ? 'الرمز غلط أو انتهت مدته.' : s === 403 || s === 404 ? 'الرمز ما عنده صلاحية التعديل على ملفات الموقع.' : s === 409 ? 'السعر تعدّل من جهاز ثاني بنفس الوقت. جرّب مرة ثانية.' : 'ما انحفظ. جرّب مرة ثانية.';
+const why = s => s === 401 ? 'الرمز غلط أو انتهت مدته.' : s === 403 || s === 404 ? 'الرمز ما عنده صلاحية التعديل على ملفات الموقع.' : s === 409 || s === 422 ? 'أكو تعديل من جهاز ثاني بنفس الوقت. جرّب مرة ثانية.' : 'ما انحفظ. جرّب مرة ثانية.';
 function preview() {
   const s = val($('#p-s').value), b = val($('#p-b').value);
   $('#p-out').textContent = s || b ? [s && `البيع: ${num(s / 5, 0)} دينار للغرام`, b && `الشراء: ${num(b / 5, 0)} دينار للغرام`].filter(Boolean).join('، ') : 'راح يظهر للزبائن: اتصل بنا';
@@ -156,14 +182,120 @@ async function savePrice() {
   if ((jump(s, price.sell) || jump(b, price.buy)) && sure !== key) { sure = key; return msg('الفرق عن السعر السابق أكثر من 10%. إذا متأكد اضغط احفظ مرة ثانية.') }
   const btn = $('#p-go'); btn.disabled = true; msg('جاري الحفظ');
   try {
-    const url = '/contents/' + SHOP.priceFile, g = await gh(url + '?ref=' + SHOP.branch);
-    if (!g.ok && g.status !== 404) return msg(why(g.status));
     const data = { sell: s || null, buy: b || null, updated: new Date().toISOString() };
-    const r = await gh(url, { method: 'PUT', body: JSON.stringify({ message: 'Update gold price', branch: SHOP.branch, content: btoa(JSON.stringify(data)), sha: g.ok ? (await g.json()).sha : undefined }) });
-    if (!r.ok) return msg(why(r.status));
+    await commit('Update gold price', () => [['price.json', b64(JSON.stringify(data))]]);
     usePrice(data); sure = ''; msg('انحفظ السعر. يظهر للزبائن خلال دقائق.');
-  } catch { msg('ما قدرنا نوصل لخدمة الحفظ. تأكد من الإنترنت وجرّب مرة ثانية.') }
+  } catch (e) { msg(oops(e)) }
   finally { btn.disabled = false }
+}
+
+// ===== الحفظ: كل الملفات بعملية وحدة =====
+const b64 = t => { const u = new TextEncoder().encode(t); let s = ''; for (const c of u) s += String.fromCharCode(c); return btoa(s) };
+const un64 = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const oops = e => e.status ? why(e.status) : 'ما قدرنا نوصل لخدمة الحفظ. تأكد من الإنترنت وجرّب مرة ثانية.';
+async function api(path, method, body) {
+  const r = await gh(path, method && { method, body: JSON.stringify(body) });
+  if (!r.ok) throw Object.assign(new Error(path), { status: r.status });
+  return r.json();
+}
+// make(قراءة ملف) يرجع قائمة [مسار، محتوى base64 أو null للحذف]
+async function commit(message, make) {
+  const blobs = new Map();
+  for (let n = 0; ; n++) {
+    const head = (await api('/git/ref/heads/' + SHOP.branch)).object.sha;
+    const files = await make(async f => JSON.parse(un64((await api(`/contents/${SHOP.folder}${f}?ref=${head}`)).content)));
+    const tree = [];
+    for (const [f, c] of files) {
+      if (c && !blobs.has(c)) blobs.set(c, (await api('/git/blobs', 'POST', { content: c, encoding: 'base64' })).sha);
+      tree.push({ path: SHOP.folder + f, mode: '100644', type: 'blob', sha: c ? blobs.get(c) : null });
+    }
+    const send = t => api('/git/trees', 'POST', { base_tree: head, tree: t });
+    // إذا الصورة المطلوب حذفها محذوفة من قبل، نكمل بدونها
+    const t = await send(tree).catch(e => { if (e.status === 422 && tree.some(x => !x.sha)) return send(tree.filter(x => x.sha)); throw e });
+    const c = await api('/git/commits', 'POST', { message, tree: t.sha, parents: [head] });
+    try { return await api('/git/refs/heads/' + SHOP.branch, 'PATCH', { sha: c.sha }) }
+    catch (e) { if (n > 1 || ![409, 422].includes(e.status)) throw e }
+  }
+}
+
+// ===== القطع =====
+let editing = null, shots = [];
+const clean = l => l.filter(x => x && x.id && x.n).map(x => ({ ...x, c: x.c || [], imgs: x.imgs || [] }));
+const listText = l => '[\n' + l.map(x => ' ' + JSON.stringify(x)).join(',\n') + '\n]\n';
+async function loadItems() {
+  if (token()) try { ITEMS = clean(JSON.parse(un64((await api(`/contents/${SHOP.folder}items.json?ref=${SHOP.branch}`)).content))); return } catch {}
+  const r = await fetch('items.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' });
+  if (!r.ok) throw 0;
+  ITEMS = clean(await r.json());
+}
+function drawShots() {
+  $('#e-pics').innerHTML = shots.map((s, i) => `<div class="thumb big"><img src="${s.url || src(s.f)}" data-f="${esc(s.f || '')}" alt="صورة ${i + 1}">${i ? `<button type="button" data-first="${i}">خليها الرئيسية</button>` : '<span>الرئيسية</span>'}<button type="button" data-drop="${i}">احذف</button></div>`).join('');
+}
+// تصغير الصورة قبل الرفع، وهذا هم يشيل معلومات الموقع الجغرافي منها
+async function shrink(file) {
+  const url = URL.createObjectURL(file), im = new Image();
+  try {
+    im.src = url; await im.decode();
+    const k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .84);
+  } finally { URL.revokeObjectURL(url) }
+}
+async function addShots(files) {
+  const msg = $('#e-msg'); let bad = 0, extra = 0;
+  $('#e-go').disabled = true; msg.textContent = 'جاري تجهيز الصور';
+  for (const f of files) {
+    if (shots.filter(s => !demo(s)).length >= 6) { extra++; continue }
+    try { const url = await shrink(f); if (editing?.demo) shots = shots.filter(s => !demo(s)); shots.push({ url }) } catch { bad++ }
+  }
+  if (!$('#e-pics')) return;
+  drawShots(); $('#e-go').disabled = false;
+  msg.textContent = bad ? 'أكو صورة ما انفتحت. جرّب صورة JPG أو PNG.' : extra ? 'الحد 6 صور لكل قطعة.' : '';
+}
+const demo = s => editing?.demo && s.f;
+function readForm() {
+  const v = i => $('#e-' + i).value.trim(), w = val(v('w')), m = val(v('m')), r = v('r');
+  const reelId = r ? (r.match(/\/(?:reels?|p|tv)\/([\w-]+)/) || r.match(/^([\w-]{6,})$/) || [])[1] : '';
+  const c = [...document.querySelectorAll('[name=cat]:checked')].map(e => e.value); if (v('c') && !c.includes(v('c'))) c.push(v('c'));
+  const x = { id: editing?.id || 'p' + Date.now().toString(36), n: v('n'), w: w > 0 ? w : null, c };
+  if (v('k')) x.k = +v('k');
+  if (m > 0) { x.m = m; x.per = v('per') }
+  if (reelId) x.reel = reelId;
+  const err = !x.n ? 'اكتب اسم القطعة.' : v('w') && !(w > 0) ? 'الوزن لازم يكون رقم.' : w > 5000 ? 'الوزن كبير جداً. تأكد أنه بالغرام.' : v('m') && !(m > 0) ? 'الأجور لازم تكون رقم.' : r && !reelId ? 'رابط الفيديو مو صحيح. انسخه من إنستغرام مثل ما هو.' : '';
+  return { x, err };
+}
+function editPreview() {
+  const { x } = readForm(), t = total(x);
+  $('#e-out').innerHTML = t ? `<b>${num(t, 0)} دينار</b>هذا السعر يظهر للزبون، ${x.m ? `منه ${num(making(x), 0)} أجور` : 'بدون أجور'}` : !x.w ? 'اكتب الوزن حتى ينحسب السعر.' : !price.sell ? 'اكتب سعر اليوم أولاً حتى ينحسب السعر.' : 'السعر ينحسب لعيار 21 فقط. لهذه القطعة يظهر للزبون: اسألنا.';
+}
+async function saveItem() {
+  const msg = t => { if ($('#e-msg')) $('#e-msg').textContent = t }, { x, err } = readForm(), old = editing, mine = shots.map(s => ({ ...s }));
+  if (err) return msg(err);
+  if (!mine.length && !x.reel) return msg('أضف صورة أو رابط فيديو حتى يشوف الزبون القطعة.');
+  const btn = $('#e-go'); btn.disabled = true; msg('جاري الحفظ. لا تغلق الصفحة.');
+  try {
+    mine.forEach((s, i) => { if (!s.f) s.f = `u-${x.id}-${Date.now().toString(36)}${i}.jpg` });
+    x.imgs = mine.map(s => s.f); if (old?.demo && mine.some(s => !s.url)) x.demo = true;
+    let next;
+    await commit((old ? 'Edit item ' : 'Add item ') + x.id, async read => {
+      const l = await read('items.json'), i = l.findIndex(y => y.id === x.id);
+      next = i < 0 ? [x, ...l] : l.map(y => y.id === x.id ? x : y);
+      return [['items.json', b64(listText(next))], ...mine.filter(s => s.url).map(s => ['img/' + s.f, s.url.split(',')[1]]),
+        ...(old?.imgs || []).filter(f => f.startsWith('u-') && !x.imgs.includes(f)).map(f => ['img/' + f, null])];
+    });
+    mine.forEach(s => { if (s.url) fresh[s.f] = s.url });
+    ITEMS = clean(next); toast(old ? 'انحفظ التعديل' : 'انضافت القطعة. تظهر للزبائن خلال دقائق'); if (/^#edit-/.test(location.hash)) location.hash = 'admin';
+  } catch (e) { msg(oops(e)); btn.disabled = false }
+}
+async function removeItem() {
+  const x = editing; if (!x || !confirm(`تحذف "${x.n}" من الموقع؟`)) return;
+  const btn = $('#e-del'), msg = $('#e-msg'); btn.disabled = $('#e-go').disabled = true; msg.textContent = 'جاري الحذف';
+  try {
+    let next;
+    await commit('Remove item ' + x.id, async read => { next = (await read('items.json')).filter(y => y.id !== x.id); return [['items.json', b64(listText(next))], ...x.imgs.filter(f => f.startsWith('u-')).map(f => ['img/' + f, null])] });
+    ITEMS = clean(next); favs = favs.filter(i => i !== x.id); store.set('mn-favs', favs); favCount(); toast('انحذفت القطعة'); location.hash = 'admin';
+  } catch (e) { msg.textContent = oops(e); btn.disabled = $('#e-go').disabled = false }
 }
 async function login() {
   const t = $('#t-in').value.trim(), m = $('#t-msg'), btn = $('#t-go'); if (!t) return;
@@ -178,12 +310,13 @@ async function login() {
 }
 function favCount() { const b = $('#fav-n'); b.textContent = favs.length; b.hidden = !favs.length }
 function route(first) {
-  const h = location.hash.slice(1), x = h.startsWith('item-') && ITEMS.find(i => 'item-' + i.id === h), name = x ? 'item' : h !== 'item' && Object.hasOwn(pages, h) ? h : 'home';
-  app.innerHTML = pages[name](x); $('#menu').close();
+  const h = location.hash.slice(1), x = h.startsWith('item-') && ITEMS.find(i => 'item-' + i.id === h), ed = h.startsWith('edit-') && (h === 'edit-new' ? 'new' : ITEMS.find(i => 'edit-' + i.id === h)), name = x ? 'item' : ed ? 'edit' : h.startsWith('edit-') ? 'admin' : h !== 'item' && h !== 'edit' && Object.hasOwn(pages, h) ? h : 'home';
+  editing = ed && ed !== 'new' ? ed : null; app.innerHTML = pages[name](x || editing); $('#menu').close();
   document.querySelectorAll('#menu nav a').forEach(a => a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (name === 'jewellery') list();
   if (name === 'gold-price') { calc(); spot() }
   if (name === 'admin' && token()) preview();
+  if (name === 'edit' && token()) { shots = (editing?.imgs || []).map(f => ({ f })); drawShots(); editPreview() }
   scrollTo(0, 0); if (first !== true) app.focus({ preventScroll: true });
 }
 let tm; const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => e.classList.remove('on'), 2200) };
@@ -201,7 +334,7 @@ document.addEventListener('click', e => {
     if (location.hash === '#favorites') route();
   }
   if (t.dataset.rail) { const r = $('.rail'); r.scrollBy({ left: t.dataset.rail * r.clientWidth * .8, behavior: 'smooth' }) }
-  if (t.dataset.copy) navigator.clipboard.writeText(t.dataset.copy).then(() => toast('انتسخ الرابط'), () => toast('ما انتسخ الرابط، افتح الفيديو وانسخه من هناك'));
+  if (t.dataset.copy) navigator.clipboard.writeText(t.dataset.copy).then(() => toast('انتسخ الرابط'), () => toast('ما انتسخ الرابط. انسخه من شريط المتصفح'));
 });
 app.addEventListener('input', e => {
   const i = e.target.id, v = e.target.value;
@@ -209,15 +342,30 @@ app.addEventListener('input', e => {
   if (i.startsWith('f-')) list();
   if (i.startsWith('k-')) calc();
   if (i === 'p-s' || i === 'p-b') preview();
+  if (/^e-[wkm]$|^e-per$/.test(i)) editPreview();
   if (i.startsWith('a-')) $('#a-go').href = wa(`السلام عليكم${$('#a-n').value ? '، أنا ' + $('#a-n').value : ''}\n${$('#a-q').value}`);
 });
-app.addEventListener('submit', e => { e.preventDefault(); ({ ask: () => $('#a-go').click(), 'p-form': savePrice, 't-form': login })[e.target.id]?.() });
-app.addEventListener('click', e => { if (e.target.id === 'p-exit') { store.set('mn-admin', ''); route() } });
+app.addEventListener('submit', e => { e.preventDefault(); ({ ask: () => $('#a-go').click(), 'p-form': savePrice, 't-form': login, 'e-form': saveItem })[e.target.id]?.() });
+app.addEventListener('change', e => { if (e.target.id === 'e-file') { const l = [...e.target.files]; e.target.value = ''; addShots(l) } });
+app.addEventListener('click', e => {
+  const { id, dataset: d } = e.target;
+  if (id === 'p-exit') { store.set('mn-admin', ''); route() }
+  if (id === 'e-del') removeItem();
+  if (d.drop) { shots.splice(d.drop, 1); drawShots() }
+  if (d.first) { shots.unshift(...shots.splice(d.first, 1)); drawShots() }
+});
+// الصورة الجديدة تحتاج دقائق حتى توصل للموقع، فنجيبها من المصدر
+app.addEventListener('error', e => { const i = e.target, f = i.dataset?.f; if (f && !i.dataset.r) { i.dataset.r = 1; i.src = `https://raw.githubusercontent.com/${SHOP.repo}/${SHOP.branch}/${SHOP.folder}img/${encodeURIComponent(f)}` } }, true);
 $('#menu-btn').onclick = () => $('#menu').showModal();
 $('#menu-x').onclick = () => $('#menu').close();
 $('#menu').onclick = e => { if (e.target.id === 'menu' || e.target.closest('a')) $('#menu').close() };
 $('#theme-btn').onclick = () => { const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = t; store.set('mn-theme', t) };
 const saved = store.get('mn-theme'); if (saved) document.documentElement.dataset.theme = saved;
-addEventListener('hashchange', route);
-favCount(); route(true); loadPrice();
+async function boot() {
+  app.innerHTML = '<p class="page lead">جاري التحميل</p>';
+  try { await Promise.all([loadItems(), loadPrice()]) }
+  catch { app.innerHTML = `<div class="page"><div class="empty"><p>ما انفتحت قائمة القطع. تأكد من الإنترنت وجرّب مرة ثانية.</p><button class="btn" id="again">جرّب مرة ثانية</button><a class="btn wa" ${ext} href="${wa('السلام عليكم')}">${ic('wa')}راسلنا واتساب</a></div></div>`; $('#again').onclick = boot; return }
+  favs = favs.filter(i => ITEMS.some(x => x.id === i)); favCount(); addEventListener('hashchange', route); route(true);
+}
+boot();
 }

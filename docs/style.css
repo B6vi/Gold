@@ -133,3 +133,16 @@ footer a:hover{color:var(--deep)}
  .hero img{height:62%;object-position:50% 50%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:92%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}.shots>*{scroll-snap-align:start}
+.group{display:grid;gap:10px}.group small{color:var(--mut);font-size:14px}
+.hide{position:absolute;width:1px;min-height:0;height:1px;padding:0;opacity:0}.group:focus-within .btn{outline:2px solid var(--deep);outline-offset:3px}
+#e-pics{display:flex;flex-wrap:wrap;gap:10px}#e-pics:empty{display:none}
+.thumb{flex:none;width:56px;height:68px;border-radius:8px;overflow:hidden;background:var(--soft)}.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb.big{width:120px;height:auto;display:grid;text-align:center;font-size:14px}.thumb.big img{height:144px}
+.thumb button,.thumb.big span{min-height:44px;border:0;border-top:1px solid var(--line);background:none;display:grid;place-content:center}
+fieldset{border:0;padding:0;margin:8px 0}legend{font-weight:500;padding:0 0 8px}
+.chip{display:block;position:relative}.chip input{position:absolute;inset:0;opacity:0;min-height:0;height:100%}
+.chip span{display:grid;place-content:center;min-height:44px;padding:4px 16px;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+.chip :checked+span{background:var(--gold);border-color:var(--gold);color:var(--on)}.chip :focus-visible+span{outline:2px solid var(--deep);outline-offset:2px}
+.danger{color:#a32318;margin-top:24px;width:100%}[data-theme=dark] .danger{color:#ff9c90}

@@ -1,0 +1,14 @@
+[
+ {"id": "set-italian-42", "n": "سيت إيطالي", "w": 42, "c": ["أطقم", "إيطالي"], "imgs": ["set.webp"], "demo": true, "reel": "DhK9WNWI9He"},
+ {"id": "dorica-set-53", "n": "طقم دوريكا", "w": 52.95, "c": ["أطقم", "دوريكا", "إيطالي"], "imgs": ["neck.webp"], "demo": true, "reel": "DfSVoyhoDRu"},
+ {"id": "three-colors", "n": "ثلاث ألوان إيطالي", "w": null, "c": ["إيطالي"], "imgs": ["tri.webp"], "demo": true, "reel": "Dg-CdUvoVD0"},
+ {"id": "dorica-bangle-ring", "n": "سوار ثابت وخاتم دوريكا", "w": null, "c": ["أساور", "دوريكا", "إيطالي"], "imgs": ["cuff.webp"], "demo": true, "reel": "DfM3tOiooT-"},
+ {"id": "mortaesha", "n": "مرتعشة إماراتي", "w": 25.78, "c": ["قلادات", "إماراتي"], "imgs": ["choker.webp"], "demo": true, "reel": "DeHKvkao8YL"},
+ {"id": "italian-bracelets", "n": "أساور إيطالية", "w": null, "c": ["أساور", "إيطالي"], "imgs": ["trio.webp"], "demo": true, "reel": "DTAivBkDLjx"},
+ {"id": "batut-italian", "n": "بتوت إيطالية", "w": null, "c": ["بتوت", "إيطالي"], "imgs": ["band.webp"], "demo": true, "reel": "DgIgUQAocYb"},
+ {"id": "dorica-monaco", "n": "دوريكا وموناكو", "w": 39.74, "c": ["دوريكا", "إيطالي"], "imgs": ["balls.webp"], "demo": true, "reel": "DeCzLt8oF30"},
+ {"id": "dorica-102", "n": "دوريكا", "w": 102.15, "c": ["دوريكا", "إيطالي"], "imgs": [], "reel": "DfR3vacIGBe"},
+ {"id": "dorica-50", "n": "دوريكا", "w": 49.64, "c": ["دوريكا", "إيطالي"], "imgs": [], "reel": "Dfb36Ljo7w7"},
+ {"id": "kursi-jaber", "n": "كرسي جابر إماراتي", "w": null, "c": ["إماراتي"], "imgs": [], "reel": "DeHM1Ivohs6"},
+ {"id": "taj", "n": "تاج إماراتي", "w": null, "c": ["إماراتي"], "imgs": [], "reel": "DeHONo-oKF8"}
+]
