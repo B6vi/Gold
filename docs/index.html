@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مدينة النجوم للمجوهرات</title>
+<meta name="claude:search" content="موقع محل ذهب ومجوهرات بالعربية: معرض قطع مع الوزن وفلترة حسب القسم، صفحة لكل قطعة، مفضلة، حاسبة سعر الذهب بالمثقال والغرام، واستفسار عبر واتساب. تصميم كريمي وذهبي مع وضع ليلي.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="شركة مدينة النجوم، محمد علي الصائغ. أطقم وأساور وقلادات ذهب إيطالية وإماراتية في النجف الأشرف، السوق الكبير، قيصرية عبد علي ناجي.">
+<meta name="theme-color" content="#f7f2e8">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <button class="ic" id="menu-btn" aria-label="القائمة"><svg><use href="#i-menu"/></svg></button>
+  <a class="logo" href="#home">مدينة النجوم</a>
+  <span class="acts">
+    <a class="ic" href="#favorites" aria-label="المفضلة"><svg><use href="#i-heart"/></svg><b id="fav-n" hidden></b></a>
+    <button class="ic" id="theme-btn" aria-label="تبديل الوضع الليلي"><svg><use href="#i-moon"/></svg></button>
+  </span>
+</header>
+<dialog id="menu" aria-label="القائمة">
+  <button class="ic" id="menu-x" aria-label="إغلاق"><svg><use href="#i-x"/></svg></button>
+  <nav>
+    <a href="#home">الرئيسية</a><a href="#jewellery">مجوهراتنا</a><a href="#gold-price">سعر الذهب</a>
+    <a href="#favorites">المفضلة</a><a href="#guide">دليل الذهب</a><a href="#questions">أسئلتكم</a><a href="#about">من نحن</a><a href="#contact">تواصل معنا</a>
+  </nav>
+</dialog>
+<main id="app" tabindex="-1"></main>
+<footer id="foot"></footer>
+<div id="toast" role="status"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9A4.5 4.5 0 0112 7a4.5 4.5 0 018.5 2c0 6-8.5 11-8.5 11z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.500z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11.500a7 7 0 10-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3.500h3l1.5 4.5-2 1.500a12 12 0 006 6l1.5-2 4.5 1.500v3a2 2 0 01-2 2A15.5 15.5 0 014 5.500a2 2 0 012-2z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.3-4A8.3 8.3 0 118 18.800z"/><path d="M9 8.500c0 4 2.5 6.5 6.5 6.500l.5-2-2-.8-1 1c-1-.5-1.8-1.2-2.2-2.200l1-1-.8-2z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.5-6.500z"/></symbol>
+  <symbol id="i-insta" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.7"/><path d="M16.5 7.500h.01"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <!-- رسوم الأقسام -->
+  <symbol id="c-0" viewBox="0 0 48 48"><path d="M10 8c0 16 6 23 14 23s14-7 14-23"/><path d="M24 31l-3 5 3 5 3-5z"/><path d="M8 34a3 3 0 106 0 3 3 0 10-6 0M34 34a3 3 0 106 0 3 3 0 10-6 0"/></symbol>
+  <symbol id="c-1" viewBox="0 0 48 48"><ellipse cx="24" cy="19" rx="15" ry="8"/><ellipse cx="24" cy="19" rx="11" ry="5"/><path d="M9 19v10c0 4.5 6.7 8 15 8s15-3.5 15-8V19"/></symbol>
+  <symbol id="c-2" viewBox="0 0 48 48"><path d="M9 7c0 17 7 24 15 24s15-7 15-24"/><circle cx="24" cy="36" r="5"/></symbol>
+  <symbol id="c-3" viewBox="0 0 48 48"><path d="M5 18c13-8 25 8 38 0v12c-13 8-25-8-38 0z"/><path d="M5 24c13-8 25 8 38 0"/></symbol>
+  <symbol id="c-4" viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" stroke-dasharray="0 7.33" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="c-5" viewBox="0 0 48 48"><path d="M14 10h20l8 10-18 20L6 20zM6 20h36M18 20l6 20 6-20-6-10z"/></symbol>
+  <symbol id="c-6" viewBox="0 0 48 48"><path d="M8 35V17l8 8 8-14 8 14 8-8v18zM8 40h32"/></symbol>
+</svg>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
