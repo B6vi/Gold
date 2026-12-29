@@ -6,7 +6,7 @@ const ic = i => `<svg aria-hidden="true"><use href="#i-${i}"/></svg>`;
 const wa = t => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(t)}`;
 const insta = `https://www.instagram.com/${SHOP.instagram}/`;
 const reel = x => `https://www.instagram.com/reel/${encodeURIComponent(x.reel)}/`;
-let ITEMS = [];
+let ITEMS = [], settings = { cats: [], featured: null };
 const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('قيصرية عبد علي ناجي السوق الكبير النجف');
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
 const ext = 'target="_blank" rel="noopener"';
@@ -16,7 +16,8 @@ let favs = store.get('mn-favs', []), cat = '', weight = '', q = '', spotOz = nul
 const weightText = x => x.w ? num(x.w) + ' غم' : 'الوزن عند الاستفسار';
 const ask = x => wa(`السلام عليكم، أستفسر عن: ${x.n}${x.w ? ` (${num(x.w)} غم)` : ''}\n${x.reel ? reel(x) : link(x)}`);
 
-const cats = () => [...new Set([...CATS, ...ITEMS.flatMap(x => x.c)])];
+const cats = () => [...new Set([...settings.cats, ...ITEMS.flatMap(x => x.c)])];
+const liveCats = () => cats().filter(c => ITEMS.some(x => x.c.includes(c))); // القسم الفارغ ما يظهر للزبون
 const link = x => location.origin + location.pathname + '#item-' + x.id;
 const fresh = {}; // صور انرفعت الآن وبعدها ما وصلت للموقع المنشور
 const src = f => esc(fresh[f] || 'img/' + f);
@@ -31,9 +32,9 @@ const card = (x, full) => `<article class="card"><div style="position:relative">
   ${full ? `<div class="row"><a class="btn wa" href="${ask(x)}" ${ext} aria-label="استفسر عن ${esc(x.n)} عبر واتساب">${ic('wa')}<span>استفسر</span></a>${x.reel ? `<a class="btn line" href="${reel(x)}" ${ext} aria-label="فيديو ${esc(x.n)}">${ic('play')}<span>الفيديو</span></a>` : ''}</div>` : ''}</article>`;
 const note = '<p class="note">بعض الصور توضيحية. القطعة الحقيقية تشوفها بفيديو إنستغرام المرفق معها.</p>';
 const showNote = l => l.some(x => x.demo) ? note : '';
-const catTiles = () => cats().map((c, i) => `<a href="#jewellery" data-cat="${esc(c)}"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-${i < CATS.length ? i : 5}"/></svg>${esc(c)}</a>`).join('') + `<a class="all" href="#jewellery" data-cat=""><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-5"/></svg>كل القطع</a>`;
+const catTiles = () => liveCats().map(c => `<a href="#jewellery" data-cat="${esc(c)}"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-${Object.hasOwn(CAT_ICONS, c) ? CAT_ICONS[c] : 5}"/></svg>${esc(c)}</a>`).join('') + `<a class="all" href="#jewellery" data-cat=""><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#c-5"/></svg>كل القطع</a>`;
 
-const featured = () => ITEMS.filter(x => x.imgs.length).slice(0, 10);
+const featured = () => settings.featured ? settings.featured.map(i => ITEMS.find(x => x.id === i)).filter(Boolean) : ITEMS.filter(x => x.imgs.length).slice(0, 10);
 const visit = () => `<div class="dark"><h2>تفضلوا بزيارتنا</h2>
   <p>${ic('pin')}${SHOP.address}</p><p>${ic('clock')}${SHOP.hours}</p>
   <div class="row"><a class="btn" href="${map}" ${ext}>افتح الخريطة</a><a class="btn line" href="${SHOP.addressReel}" ${ext}>${ic('play')}فيديو الوصول للمحل</a></div></div>`;
@@ -44,8 +45,8 @@ const pages = {
     <h1>ذهب يليق بفرحتكم</h1><p>أطقم وأساور وقلادات إيطالية وإماراتية من سوق النجف الكبير</p>
     <div class="row"><a class="btn" href="#jewellery" data-cat="">تصفّح المجوهرات</a><a class="btn line" href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}راسلنا واتساب</a></div></div></div>
   <div class="facts"><span>${ic('pin')}قيصرية عبد علي ناجي</span><span>${ic('clock')}${SHOP.hours}</span>${SHOP.delivery ? `<span>${ic('truck')}${SHOP.delivery}</span>` : ''}<span>${ic('phone')}<a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></span></div>
-  <section><div class="head"><h2>قطع مختارة</h2><div class="nav"><button class="ic" data-rail="1" aria-label="السابق">${ic('prev')}</button><button class="ic" data-rail="-1" aria-label="التالي">${ic('next')}</button></div></div>
-    <div class="rail" tabindex="0" aria-label="قطع مختارة">${featured().map(x => card(x)).join('')}</div>${showNote(featured())}</section>
+  ${featured().length ? `<section><div class="head"><h2>قطع مختارة</h2><div class="nav"><button class="ic" data-rail="1" aria-label="السابق">${ic('prev')}</button><button class="ic" data-rail="-1" aria-label="التالي">${ic('next')}</button></div></div>
+    <div class="rail" tabindex="0" aria-label="قطع مختارة">${featured().map(x => card(x)).join('')}</div>${showNote(featured())}</section>` : ''}
   <section><div class="head"><h2>تسوّق حسب القسم</h2></div><div class="cats">${catTiles()}</div></section>
   <section class="story"><div><h2>محمد علي الصائغ، بقلب السوق الكبير</h2>
     <p>محلنا بقيصرية عبد علي ناجي في النجف الأشرف. نعرض أطقم دوريكا وموناكو، وأساور وبتوت إيطالية، وقطع إماراتية مثل المرتعشة وكرسي جابر والتاج.</p>
@@ -56,7 +57,7 @@ const pages = {
   ${visit()}`,
 
   jewellery: () => `<div class="page"><h1>مجوهراتنا</h1><p class="lead">اختر القسم أو الوزن، واستفسر عن أي قطعة مباشرة.</p>
-  <div class="filters"><label>القسم<select id="f-cat"><option value="">كل الأقسام</option>${cats().map(c => `<option ${c === cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+  <div class="filters"><label>القسم<select id="f-cat"><option value="">كل الأقسام</option>${liveCats().map(c => `<option ${c === cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
   <label>الوزن<select id="f-w">${[['', 'كل الأوزان'], ['0-40', 'أقل من 40 غم'], ['40-60', 'من 40 إلى 60 غم'], ['60-999', 'أكثر من 60 غم']].map(([v, t]) => `<option value="${v}" ${v === weight ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
   <label>بحث<input id="f-q" type="search" placeholder="مثال: دوريكا" value="${esc(q)}"></label></div><div id="list"></div></div>`,
 
@@ -95,6 +96,7 @@ const pages = {
     <label>سعر الشراء للمثقال بالدينار<input id="p-b" inputmode="decimal" autocomplete="off" value="${price.buy || ''}"></label></div>
     <output id="p-out"></output><button class="btn" id="p-go">احفظ السعر</button><p id="p-msg" role="status"></p></form>
     <p class="note">السعر لعيار 21، والمثقال 5 غرام. اترك الخانة فارغة إذا تريد يظهر "اتصل بنا".</p>
+    <section><h2>الصفحة الرئيسية</h2><div class="ways" style="margin-top:16px"><a href="#cats"><span><b>الأقسام</b><small>أضف، غيّر الاسم، رتّب، أو احذف</small></span></a><a href="#featured"><span><b>قطع مختارة</b><small>اختر القطع اللي تظهر أول الموقع ورتّبها</small></span></a></div></section>
     <section><div class="head"><div><h2>القطع</h2><p>${ITEMS.length} قطعة بالموقع</p></div><a class="btn" href="#edit-new">أضف قطعة</a></div>
     <div class="ways">${ITEMS.map(x => `<a href="#edit-${esc(x.id)}"><span class="thumb">${x.imgs.length ? photo(x, x.imgs[0]) : ''}</span><span><b>${esc(x.n)}</b><small>${weightText(x)}، ${x.m ? `الأجور ${num(x.m, 0)} ${x.per === 'piece' ? 'للقطعة' : 'للغرام'}` : 'بدون أجور محددة'}${x.demo ? '، صورة توضيحية' : ''}</small></span></a>`).join('')}</div></section>
     <button class="btn line" id="p-exit" style="margin-top:32px">تسجيل الخروج من هذا الجهاز</button>`
@@ -114,6 +116,12 @@ const pages = {
   <label>رابط فيديو إنستغرام (اختياري)<input id="e-r" dir="ltr" autocomplete="off" value="${x?.reel ? esc(reel(x)) : ''}"></label>
   <button class="btn" id="e-go">${x ? 'احفظ التعديل' : 'أضف القطعة للموقع'}</button><p id="e-msg" role="status"></p></form>
   ${x ? '<button class="btn line danger" id="e-del">احذف القطعة</button>' : ''}</div>` },
+
+  cats: () => token() ? `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>الأقسام</h1><p class="lead">الترتيب هنا هو نفسه بالموقع. القسم اللي ما بيه قطع ما يظهر للزبائن.</p>
+  <div id="rows" class="ways"></div><div class="stackb"><button class="btn line" id="c-add">أضف قسم</button><button class="btn" id="c-go">احفظ الأقسام</button><p id="s-msg" role="status"></p></div></div>` : pages.admin(),
+
+  featured: () => token() ? `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>قطع مختارة</h1><p class="lead">هذه القطع تظهر أول الصفحة الرئيسية بنفس هذا الترتيب.</p>
+  <div id="rows" class="ways"></div><div class="stackb"><button class="btn" id="h-go">احفظ القطع المختارة</button><p id="s-msg" role="status"></p></div><section><h2>باقي القطع</h2><div id="rest" class="ways" style="margin-top:16px"></div></section></div>` : pages.admin(),
 
   contact: () => `<div class="page narrow"><h1>تواصل معنا</h1><p class="lead">محمد علي يجاوبكم على الاتصال والرسائل.</p><div class="ways">
   <a href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}<span><b>واتساب</b><small><bdi dir="ltr">${SHOP.phone}</bdi></small></span></a>
@@ -228,6 +236,49 @@ async function loadItems() {
   if (!r.ok) throw 0;
   ITEMS = clean(await r.json());
 }
+async function loadSettings() {
+  const use = s => { settings = { cats: Array.isArray(s.cats) ? s.cats : [], featured: Array.isArray(s.featured) ? s.featured : null } };
+  if (token()) try { return use(JSON.parse(un64((await api(`/contents/${SHOP.folder}settings.json?ref=${SHOP.branch}`)).content))) } catch {}
+  try { const r = await fetch('settings.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' }); if (r.ok) use(await r.json()) } catch {}
+}
+
+// ===== الأقسام والقطع المختارة =====
+let rows = [];
+const redraw = () => location.hash === '#cats' ? drawCats() : drawFeatured();
+const moves = (i, t) => `<span class="moves"><button class="ic" data-move="-1" data-i="${i}" ${i ? '' : 'disabled'} aria-label="ارفع ${esc(t)}">${ic('up')}</button><button class="ic" data-move="1" data-i="${i}" ${i < rows.length - 1 ? '' : 'disabled'} aria-label="نزّل ${esc(t)}">${ic('down')}</button></span>`;
+function drawCats() {
+  $('#rows').innerHTML = rows.map((c, i) => { const k = ITEMS.filter(x => x.c.includes(c.o)).length;
+    return `<div class="line-row"><label>${k ? k + ' قطعة' : 'بدون قطع'}<input data-name="${i}" id="c-n${i}" maxlength="24" autocomplete="off" value="${esc(c.n)}" placeholder="اسم القسم"></label>${moves(i, c.n)}<button class="btn line" data-cut="${i}" aria-label="احذف قسم ${esc(c.n)}">احذف</button></div>` }).join('');
+}
+function drawFeatured() {
+  const row = (x, end) => `<div class="line-row"><span class="thumb">${x.imgs.length ? photo(x, x.imgs[0]) : ''}</span><span class="grow"><b>${esc(x.n)}</b><small>${weightText(x)}</small></span>${end}</div>`;
+  $('#rows').innerHTML = rows.map((id, i) => { const x = ITEMS.find(y => y.id === id); return row(x, moves(i, x.n) + `<button class="btn line" data-cut="${i}" aria-label="شيل ${esc(x.n)}">شيل</button>`) }).join('') || '<p class="note">ما اخترت أي قطعة. إذا حفظت هكذا، ينشال هذا القسم من الصفحة الرئيسية.</p>';
+  $('#rest').innerHTML = ITEMS.filter(x => !rows.includes(x.id)).map(x => row(x, `<button class="btn line" data-pick="${esc(x.id)}" aria-label="اختر ${esc(x.n)}">اختر</button>`)).join('') || '<p class="note">كل القطع مختارة.</p>';
+}
+async function saveSettings(btn, message, make, done) {
+  const say = t => { if ($('#s-msg')) $('#s-msg').textContent = t }, at = location.hash;
+  btn.disabled = true; say('جاري الحفظ');
+  try { await commit(message, make); done(); toast('انحفظ. يظهر للزبائن خلال دقائق'); if (location.hash === at) location.hash = 'admin' }
+  catch (e) { say(oops(e)); btn.disabled = false }
+}
+function saveCats() {
+  const names = rows.map(c => c.n.trim()), say = t => { $('#s-msg').textContent = t };
+  if (names.some(n => !n)) return say('أكو قسم بدون اسم. اكتب اسمه أو احذفه.');
+  if (new Set(names).size < names.length) return say('أكو قسمين بنفس الاسم.');
+  const gone = cats().filter(c => !rows.some(y => y.o === c)), used = gone.filter(c => ITEMS.some(x => x.c.includes(c)));
+  if (used.length && !confirm(`تحذف قسم ${used.join('، ')}؟ القطع نفسها تبقى بالموقع.`)) return;
+  const to = new Map([...rows.filter(c => c.o).map(c => [c.o, c.n.trim()]), ...gone.map(c => [c, null])]);
+  let next, set;
+  saveSettings($('#c-go'), 'Update categories', async read => {
+    next = (await read('items.json')).map(x => ({ ...x, c: [...new Set((x.c || []).map(c => to.has(c) ? to.get(c) : c).filter(Boolean))] }));
+    set = { ...await read('settings.json'), cats: names };
+    return [['items.json', b64(listText(next))], ['settings.json', b64(JSON.stringify(set))]];
+  }, () => { ITEMS = clean(next); settings.cats = names; cat = '' });
+}
+function saveFeatured() {
+  const pick = [...rows];
+  saveSettings($('#h-go'), 'Update featured items', async read => [['settings.json', b64(JSON.stringify({ ...await read('settings.json'), featured: pick }))]], () => { settings.featured = pick });
+}
 function drawShots() {
   $('#e-pics').innerHTML = shots.map((s, i) => `<div class="thumb big"><img src="${s.url || src(s.f)}" data-f="${esc(s.f || '')}" alt="صورة ${i + 1}">${i ? `<button type="button" data-first="${i}">خليها الرئيسية</button>` : '<span>الرئيسية</span>'}<button type="button" data-drop="${i}">احذف</button></div>`).join('');
 }
@@ -316,6 +367,8 @@ function route(first) {
   if (name === 'jewellery') list();
   if (name === 'gold-price') { calc(); spot() }
   if (name === 'admin' && token()) preview();
+  if (name === 'cats' && token()) { rows = cats().map(c => ({ o: c, n: c })); drawCats() }
+  if (name === 'featured' && token()) { rows = featured().map(x => x.id); drawFeatured() }
   if (name === 'edit' && token()) { shots = (editing?.imgs || []).map(f => ({ f })); drawShots(); editPreview() }
   scrollTo(0, 0); if (first !== true) app.focus({ preventScroll: true });
 }
@@ -338,6 +391,7 @@ document.addEventListener('click', e => {
 });
 app.addEventListener('input', e => {
   const i = e.target.id, v = e.target.value;
+  if (e.target.dataset.name) rows[e.target.dataset.name].n = v;
   if (i === 'f-cat') cat = v; if (i === 'f-w') weight = v; if (i === 'f-q') q = v;
   if (i.startsWith('f-')) list();
   if (i.startsWith('k-')) calc();
@@ -351,6 +405,13 @@ app.addEventListener('click', e => {
   const { id, dataset: d } = e.target;
   if (id === 'p-exit') { store.set('mn-admin', ''); route() }
   if (id === 'e-del') removeItem();
+  const up = e.target.closest('[data-move]')?.dataset;
+  if (up) { const i = +up.i, j = i + +up.move; [rows[i], rows[j]] = [rows[j], rows[i]]; redraw(); (document.querySelector(`[data-i="${j}"][data-move="${up.move}"]:not(:disabled)`) || document.querySelector(`[data-i="${j}"][data-move]:not(:disabled)`))?.focus() }
+  if (d.cut) { rows.splice(d.cut, 1); redraw() }
+  if (d.pick) { rows.push(d.pick); redraw() }
+  if (id === 'c-add') { rows.push({ o: null, n: '' }); redraw(); $('#rows').lastElementChild.querySelector('input').focus() }
+  if (id === 'c-go') saveCats();
+  if (id === 'h-go') saveFeatured();
   if (d.drop) { shots.splice(d.drop, 1); drawShots() }
   if (d.first) { shots.unshift(...shots.splice(d.first, 1)); drawShots() }
 });
@@ -363,7 +424,7 @@ $('#theme-btn').onclick = () => { const d = document.documentElement, t = d.data
 const saved = store.get('mn-theme'); if (saved) document.documentElement.dataset.theme = saved;
 async function boot() {
   app.innerHTML = '<p class="page lead">جاري التحميل</p>';
-  try { await Promise.all([loadItems(), loadPrice()]) }
+  try { await Promise.all([loadItems(), loadPrice(), loadSettings()]) }
   catch { app.innerHTML = `<div class="page"><div class="empty"><p>ما انفتحت قائمة القطع. تأكد من الإنترنت وجرّب مرة ثانية.</p><button class="btn" id="again">جرّب مرة ثانية</button><a class="btn wa" ${ext} href="${wa('السلام عليكم')}">${ic('wa')}راسلنا واتساب</a></div></div>`; $('#again').onclick = boot; return }
   favs = favs.filter(i => ITEMS.some(x => x.id === i)); favCount(); addEventListener('hashchange', route); route(true);
 }
