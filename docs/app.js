@@ -10,6 +10,7 @@ const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURICompon
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
 const ext = 'target="_blank" rel="noopener"';
 
+let price = { sell: null, buy: null, updated: null };
 let favs = store.get('mn-favs', []), cat = '', weight = '', q = '', spotOz = null;
 const weightText = x => x.w ? num(x.w) + ' غم' : 'الوزن عند الاستفسار';
 const ask = x => wa(`السلام عليكم، أستفسر عن: ${x.n}${x.w ? ` (${num(x.w)} غم)` : ''}\n${reel(x)}`);
@@ -56,13 +57,13 @@ const pages = {
     : `<div class="empty"><p>ما حفظت أي قطعة بعد. اضغط علامة القلب على القطعة حتى تلقاها هنا.</p><a class="btn" href="#jewellery">تصفّح المجوهرات</a></div>`}</div>` },
 
   'gold-price': () => { const box = (t, m) => `<div><h3>${t}</h3>${m ? `<strong>${num(m, 0)}</strong><small>دينار للمثقال (5 غم)</small><strong>${num(m / 5, 0)}</strong><small>دينار للغرام</small>` : '<strong>اتصل بنا</strong><small>لمعرفة سعر اليوم</small>'}</div>`;
-  const s = store.get('mn-calc', {}); return `<div class="page narrow"><div class="price"><div class="brand">${SHOP.name}</div><h1>سعر الذهب عيار 21</h1><p>${SHOP.priceDate ? 'سعر يوم ' + esc(SHOP.priceDate) : 'السعر يتغير يومياً حسب السوق'}</p>
-  <div class="pair">${box('سعر البيع', SHOP.sellMithqal21)}${box('سعر الشراء', SHOP.buyMithqal21)}</div>
+  const s = store.get('mn-calc', {}); return `<div class="page narrow"><div class="price"><div class="brand">${SHOP.name}</div><h1>سعر الذهب عيار 21</h1><p>${price.updated ? 'آخر تحديث: ' + when(price.updated) : 'السعر يتغير يومياً حسب السوق'}</p>
+  <div class="pair">${box('سعر البيع', price.sell)}${box('سعر الشراء', price.buy)}</div>
   <p id="spot">سعر الأونصة عالمياً: جاري التحميل</p>
   <div class="stackb"><a class="btn wa" ${ext} href="${wa('السلام عليكم، شكد سعر مثقال الذهب عيار 21 اليوم؟')}">${ic('wa')}اسأل عن سعر اليوم</a><a class="btn line" href="tel:${SHOP.phone}">${ic('phone')}<bdi dir="ltr">${SHOP.phone}</bdi></a></div></div>
   <section><h2>احسب سعر القطعة</h2><p class="lead">اكتب الوزن وسعر المثقال، والحاسبة تعطيك السعر التقريبي.</p>
   <div class="calc"><label>الوزن بالغرام<input id="k-w" inputmode="decimal" placeholder="مثال: 42" value="${esc(s.w || '')}"></label>
-  <label>سعر المثقال بالدينار<input id="k-p" inputmode="decimal" value="${esc(s.p || SHOP.sellMithqal21 || '')}"></label>
+  <label>سعر المثقال بالدينار<input id="k-p" inputmode="decimal" value="${esc(price.sell || s.p || '')}"></label>
   <label>أجور الصياغة للغرام<input id="k-m" inputmode="decimal" placeholder="اختياري" value="${esc(s.m || '')}"></label></div><output id="k-out"></output></section></div>` },
 
   guide: () => `<div class="page narrow text"><h1>دليل الذهب</h1>
@@ -81,6 +82,13 @@ const pages = {
   <div class="row"><a class="btn" href="${insta}" ${ext}>${ic('insta')}تابعنا على إنستغرام</a><a class="btn line" href="#contact">تواصل معنا</a></div></div>
   <div class="two"><img src="img/trio.webp" width="800" height="960" alt="أساور ذهب، صورة توضيحية"><img src="img/neck.webp" width="800" height="960" alt="قلادة ذهب، صورة توضيحية"></div></div>${visit()}</div>`,
 
+  admin: () => { const t = token(); return `<div class="page narrow"><h1>سعر اليوم</h1><p class="lead">هذه الصفحة لصاحب المحل فقط.</p>
+  ${t ? `<form id="p-form" class="stackb"><div class="calc" style="grid-template-columns:1fr 1fr;margin:0"><label>سعر البيع للمثقال بالدينار<input id="p-s" inputmode="decimal" autocomplete="off" value="${price.sell || ''}"></label>
+    <label>سعر الشراء للمثقال بالدينار<input id="p-b" inputmode="decimal" autocomplete="off" value="${price.buy || ''}"></label></div>
+    <output id="p-out"></output><button class="btn" id="p-go">احفظ السعر</button><p id="p-msg" role="status"></p></form>
+    <p class="note">السعر لعيار 21، والمثقال 5 غرام. اترك الخانة فارغة إذا تريد يظهر "اتصل بنا".</p><button class="btn line" id="p-exit">تسجيل الخروج من هذا الجهاز</button>`
+  : `<form id="t-form" class="stackb"><label>رمز الدخول<input id="t-in" type="password" autocomplete="off" required></label><button class="btn" id="t-go">دخول</button><p id="t-msg" role="status"></p></form><p class="note">الرمز تكتبه مرة وحدة، وينحفظ على هذا الجهاز فقط.</p>`}</div>` },
+
   contact: () => `<div class="page narrow"><h1>تواصل معنا</h1><p class="lead">محمد علي يجاوبكم على الاتصال والرسائل.</p><div class="ways">
   <a href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}<span><b>واتساب</b><small><bdi dir="ltr">${SHOP.phone}</bdi></small></span></a>
   <a href="tel:${SHOP.phone}">${ic('phone')}<span><b>اتصال</b><small><bdi dir="ltr">${SHOP.phone}</bdi></small></span></a>
@@ -89,9 +97,9 @@ const pages = {
   ${SHOP.delivery ? `<div>${ic('truck')}<span><b>التوصيل</b><small>${SHOP.delivery}</small></span></div>` : ''}
   <div>${ic('clock')}<span><b>الدوام</b><small>${SHOP.hours}</small></span></div></div></div>`,
 
-  item: x => { const more = ITEMS.filter(y => y !== x && y.img && y.c.some(c => x.c.includes(c))).slice(0, 4), est = x.w && SHOP.sellMithqal21;
+  item: x => { const more = ITEMS.filter(y => y !== x && y.img && y.c.some(c => x.c.includes(c))).slice(0, 4), est = x.w && price.sell;
   return `<div class="page"><a class="back" href="#jewellery">${ic('prev')}كل المجوهرات</a><div class="item"><div><div style="position:relative">${x.img ? `<div class="pic">${pic(x)}</div>` : `<a class="pic" href="${reel(x)}" ${ext}>${pic(x)}</a>`}${like(x)}</div></div>
-  <div><h1>${esc(x.n)}</h1><dl><dt>الوزن</dt><dd>${weightText(x)}</dd>${x.w ? `<dt>بالمثقال</dt><dd>${num(x.w / 5)}</dd>` : ''}<dt>الأقسام</dt><dd>${x.c.join('، ')}</dd><dt>السعر</dt><dd>${est ? num(x.w / 5 * SHOP.sellMithqal21, 0) + ' دينار تقريباً، بدون أجور الصياغة' : 'حسب سعر اليوم، اسألنا'}</dd>${SHOP.delivery ? `<dt>التوصيل</dt><dd>${SHOP.delivery}</dd>` : ''}</dl>
+  <div><h1>${esc(x.n)}</h1><dl><dt>الوزن</dt><dd>${weightText(x)}</dd>${x.w ? `<dt>بالمثقال</dt><dd>${num(x.w / 5)}</dd>` : ''}<dt>الأقسام</dt><dd>${x.c.join('، ')}</dd><dt>السعر</dt><dd>${est ? num(x.w / 5 * price.sell, 0) + ' دينار تقريباً، بدون أجور الصياغة' : 'حسب سعر اليوم، اسألنا'}</dd>${SHOP.delivery ? `<dt>التوصيل</dt><dd>${SHOP.delivery}</dd>` : ''}</dl>
   <div class="stackb"><a class="btn wa" href="${ask(x)}" ${ext}>${ic('wa')}استفسر عن هذه القطعة</a><a class="btn" href="${reel(x)}" ${ext}>${ic('play')}شاهد الفيديو الحقيقي</a><button class="btn line" data-copy="${reel(x)}">${ic('link')}انسخ رابط القطعة</button></div>${x.img && !x.real ? '<p class="note">الصورة توضيحية وليست صورة القطعة نفسها.</p>' : ''}</div></div>
   ${more.length ? `<section><div class="head"><h2>قطع قد تعجبك</h2></div><div class="grid">${more.map(y => card(y)).join('')}</div></section>` : ''}</div>` }
 };
@@ -116,6 +124,58 @@ async function spot() {
     if ($('#spot')) $('#spot').textContent = `سعر الأونصة عالمياً ${num(spotOz)} دولار، يعني غرام عيار 21 حوالي ${num(spotOz / 31.1035 * .875)} دولار`;
   } catch { if ($('#spot')) $('#spot').hidden = true }
 }
+// ===== سعر المحل =====
+const token = () => store.get('mn-admin', '');
+const when = d => new Date(d).toLocaleString('ar-IQ-u-nu-latn', { timeZone: 'Asia/Baghdad', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+const ok = n => typeof n === 'number' && n > 0 ? n : null;
+const usePrice = p => {
+  const fresh = p.updated && Date.now() - Date.parse(p.updated) < SHOP.priceMaxDays * 864e5;
+  price = fresh ? { sell: ok(p.sell), buy: ok(p.buy), updated: p.sell || p.buy ? p.updated : null } : { sell: null, buy: null, updated: null };
+};
+async function loadPrice() {
+  try {
+    const r = await fetch('price.json?t=' + Math.floor(Date.now() / 6e4), { cache: 'no-store' });
+    if (!r.ok) return;
+    usePrice(await r.json());
+    if (price.updated && /^#(gold-price|item-)/.test(location.hash)) route(true);
+  } catch {}
+}
+const gh = (path, o = {}) => fetch('https://api.github.com/repos/' + SHOP.repo + path, { ...o, cache: 'no-store', headers: { Authorization: 'Bearer ' + (o.token || token()), Accept: 'application/vnd.github+json' } });
+const why = s => s === 401 ? 'الرمز غلط أو انتهت مدته.' : s === 403 || s === 404 ? 'الرمز ما عنده صلاحية التعديل على ملفات الموقع.' : s === 409 ? 'السعر تعدّل من جهاز ثاني بنفس الوقت. جرّب مرة ثانية.' : 'ما انحفظ. جرّب مرة ثانية.';
+function preview() {
+  const s = val($('#p-s').value), b = val($('#p-b').value);
+  $('#p-out').textContent = s || b ? [s && `البيع: ${num(s / 5, 0)} دينار للغرام`, b && `الشراء: ${num(b / 5, 0)} دينار للغرام`].filter(Boolean).join('، ') : 'راح يظهر للزبائن: اتصل بنا';
+}
+let sure = '';
+async function savePrice() {
+  const S = $('#p-s').value, B = $('#p-b').value, s = val(S), b = val(B), msg = t => { if ($('#p-msg')) $('#p-msg').textContent = t };
+  if ((S.trim() && !s) || (B.trim() && !b)) return msg('اكتب السعر أرقام فقط.');
+  if ((s && s < 1e5) || (b && b < 1e5)) return msg('السعر قليل. اكتبه كامل بالدينار، مثلاً 700000 مو 700.');
+  if (s && b && b > s) return msg('سعر الشراء أعلى من سعر البيع. تأكد من الخانتين.');
+  const jump = (n, o) => n && o && Math.abs(n / o - 1) > .1, key = s + '/' + b;
+  if ((jump(s, price.sell) || jump(b, price.buy)) && sure !== key) { sure = key; return msg('الفرق عن السعر السابق أكثر من 10%. إذا متأكد اضغط احفظ مرة ثانية.') }
+  const btn = $('#p-go'); btn.disabled = true; msg('جاري الحفظ');
+  try {
+    const url = '/contents/' + SHOP.priceFile, g = await gh(url + '?ref=' + SHOP.branch);
+    if (!g.ok && g.status !== 404) return msg(why(g.status));
+    const data = { sell: s || null, buy: b || null, updated: new Date().toISOString() };
+    const r = await gh(url, { method: 'PUT', body: JSON.stringify({ message: 'Update gold price', branch: SHOP.branch, content: btoa(JSON.stringify(data)), sha: g.ok ? (await g.json()).sha : undefined }) });
+    if (!r.ok) return msg(why(r.status));
+    usePrice(data); sure = ''; msg('انحفظ السعر. يظهر للزبائن خلال دقائق.');
+  } catch { msg('ما قدرنا نوصل لخدمة الحفظ. تأكد من الإنترنت وجرّب مرة ثانية.') }
+  finally { btn.disabled = false }
+}
+async function login() {
+  const t = $('#t-in').value.trim(), m = $('#t-msg'), btn = $('#t-go'); if (!t) return;
+  btn.disabled = true; m.textContent = 'جاري التحقق';
+  try {
+    const r = await gh('', { token: t });
+    if (!r.ok) { m.textContent = why(r.status); return }
+    if (!(await r.json()).permissions?.push) { m.textContent = why(403); return }
+    store.set('mn-admin', t); if (location.hash === '#admin') route();
+  } catch { m.textContent = 'ما قدرنا نوصل لخدمة الحفظ. تأكد من الإنترنت وجرّب مرة ثانية.' }
+  finally { btn.disabled = false }
+}
 function favCount() { const b = $('#fav-n'); b.textContent = favs.length; b.hidden = !favs.length }
 function route(first) {
   const h = location.hash.slice(1), x = h.startsWith('item-') && ITEMS.find(i => 'item-' + i.id === h), name = x ? 'item' : h !== 'item' && Object.hasOwn(pages, h) ? h : 'home';
@@ -123,13 +183,14 @@ function route(first) {
   document.querySelectorAll('#menu nav a').forEach(a => a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (name === 'jewellery') list();
   if (name === 'gold-price') { calc(); spot() }
+  if (name === 'admin' && token()) preview();
   scrollTo(0, 0); if (first !== true) app.focus({ preventScroll: true });
 }
 let tm; const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => e.classList.remove('on'), 2200) };
 
 $('#foot').innerHTML = `<div class="cols"><div><div class="brand">${SHOP.name}</div><p>${SHOP.full} للمجوهرات، ${SHOP.owner}</p></div>
 <nav aria-label="روابط الموقع">${$('#menu nav').innerHTML}</nav>
-<div><p><a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></p><p>${SHOP.address}</p><p><a href="${insta}" ${ext}><bdi dir="ltr">@${SHOP.instagram}</bdi> على إنستغرام</a></p></div></div>`;
+<div><p><a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></p><p>${SHOP.address}</p><p><a href="${insta}" ${ext}><bdi dir="ltr">@${SHOP.instagram}</bdi> على إنستغرام</a></p><p><a href="#admin">دخول صاحب المحل</a></p></div></div>`;
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-cat],[data-fav],[data-rail],[data-copy]'); if (!t) return;
@@ -147,14 +208,16 @@ app.addEventListener('input', e => {
   if (i === 'f-cat') cat = v; if (i === 'f-w') weight = v; if (i === 'f-q') q = v;
   if (i.startsWith('f-')) list();
   if (i.startsWith('k-')) calc();
+  if (i === 'p-s' || i === 'p-b') preview();
   if (i.startsWith('a-')) $('#a-go').href = wa(`السلام عليكم${$('#a-n').value ? '، أنا ' + $('#a-n').value : ''}\n${$('#a-q').value}`);
 });
-app.addEventListener('submit', e => { e.preventDefault(); $('#a-go')?.click() });
+app.addEventListener('submit', e => { e.preventDefault(); ({ ask: () => $('#a-go').click(), 'p-form': savePrice, 't-form': login })[e.target.id]?.() });
+app.addEventListener('click', e => { if (e.target.id === 'p-exit') { store.set('mn-admin', ''); route() } });
 $('#menu-btn').onclick = () => $('#menu').showModal();
 $('#menu-x').onclick = () => $('#menu').close();
 $('#menu').onclick = e => { if (e.target.id === 'menu' || e.target.closest('a')) $('#menu').close() };
 $('#theme-btn').onclick = () => { const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = t; store.set('mn-theme', t) };
 const saved = store.get('mn-theme'); if (saved) document.documentElement.dataset.theme = saved;
 addEventListener('hashchange', route);
-favCount(); route(true);
+favCount(); route(true); loadPrice();
 }

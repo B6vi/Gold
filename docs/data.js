@@ -10,10 +10,9 @@ const SHOP = {
   hours: 'من الساعة 11:00 صباحاً إلى 8:30 مساءً',
   delivery: 'توصيل لجميع محافظات العراق', // اكتب '' لإخفائه
   addressReel: 'https://www.instagram.com/reel/DXb583fDNYp/',
-  // سعر اليوم لمثقال عيار 21 بالدينار (مثال: 700000). اتركه null حتى يظهر "اتصل لمعرفة السعر"
-  sellMithqal21: null,
-  buyMithqal21: null,
-  priceDate: '' // تاريخ السعر، مثال: '29/12/2026'
+  // السعر ينكتب من صفحة صاحب المحل داخل الموقع (#admin) وينحفظ بملف price.json
+  priceMaxDays: 2, // إذا صار السعر أقدم من هذا العدد من الأيام يرجع الموقع يكتب "اتصل بنا"
+  repo: 'B6vi/Gold', branch: 'main', priceFile: 'docs/price.json'
 };
 
 const CATS = ['أطقم', 'أساور', 'قلادات', 'بتوت', 'دوريكا', 'إيطالي', 'إماراتي'];

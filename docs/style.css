@@ -38,6 +38,7 @@ main{min-height:70vh;padding-bottom:72px}
 .line{background:transparent;color:var(--ink);border-color:var(--line)}
 .line:hover{background:var(--soft);filter:none}
 .wa{background:#17794a;border-color:#17794a;color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
 .mid{display:flex;justify-content:center;margin-top:32px}
 
 .hero{position:relative;margin-top:clamp(16px,3vw,36px);border-radius:16px;overflow:hidden;min-height:clamp(540px,66vh,640px);display:grid;align-items:end;justify-items:center;text-align:center;padding:32px 20px 40px;background:#17100a;color:#fff;isolation:isolate}
