@@ -134,7 +134,7 @@ const pages = {
   <div id="rows" class="ways"></div><div class="stackb"><button class="btn" id="h-go">احفظ القطع المختارة</button><p id="s-msg" role="status"></p></div><section><h2>باقي القطع</h2><div id="rest" class="ways" style="margin-top:16px"></div></section></div>` : pages.admin(),
 
   contact: () => `<div class="page narrow"><h1>تواصل معنا</h1><p class="lead">راسلونا أو اتصلوا بينا، ونجاوبكم على كل استفساراتكم.</p><div class="ways">
-  ${SHOP.contacts.map((c, i) => `<div class="person"><span class="grow"><b>${esc(c.name)}</b><small><bdi dir="ltr">${c.phone}</bdi>${i ? '' : '، الرقم الأساسي'}</small></span><a class="btn ${i ? 'line' : ''}" href="tel:${c.phone}" aria-label="اتصل بـ ${esc(c.name)}">${ic('phone')}اتصال</a>${c.wa ? `<a class="btn wa" href="https://wa.me/964${c.phone.slice(1)}?text=${encodeURIComponent('السلام عليكم')}" ${ext} aria-label="واتساب ${esc(c.name)}">${ic('wa')}واتساب</a>` : ''}</div>`).join('')}
+  ${SHOP.contacts.map((c, i) => `<div class="person"><span class="grow"><b>${esc(c.name)}</b><small><bdi dir="ltr">${c.phone}</bdi></small></span><a class="btn ${i ? 'line' : ''}" href="tel:${c.phone}" aria-label="اتصل بـ ${esc(c.name)}">${ic('phone')}اتصال</a>${c.wa ? `<a class="btn wa" href="https://wa.me/964${c.phone.slice(1)}?text=${encodeURIComponent('السلام عليكم')}" ${ext} aria-label="واتساب ${esc(c.name)}">${ic('wa')}واتساب</a>` : ''}</div>`).join('')}
   <a href="${insta}" ${ext}>${ic('insta')}<span><b>إنستغرام</b><small><bdi dir="ltr">@${SHOP.instagram}</bdi></small></span></a>
   <a href="${map}" ${ext}>${ic('pin')}<span><b>العنوان</b><small>${SHOP.address}</small></span></a>
   ${SHOP.delivery ? `<div>${ic('truck')}<span><b>التوصيل</b><small>${SHOP.delivery}</small></span></div>` : ''}
