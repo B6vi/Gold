@@ -110,7 +110,7 @@ const pages = {
 
   edit: x => { if (!token()) return pages.admin(); const y = x || { n: '', c: [], imgs: [], k: 21 }; return `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>${x ? 'تعديل القطعة' : 'قطعة جديدة'}</h1>
   <form id="e-form" class="stackb" novalidate><div class="group"><b>الصور</b><div id="e-pics"></div><label class="btn line" for="e-file">اختر صور من الموبايل</label><input id="e-file" class="hide" type="file" accept="image/*" multiple>
-    <small>أول صورة هي الرئيسية. الأفضل تكون طولية.</small></div>
+    <label class="tick"><input id="e-auto" type="checkbox" ${autoCut() ? 'checked' : ''}><span>شيل خلفية الصور تلقائياً</span></label><small>أول صورة هي الرئيسية. شوف الصورة قبل الحفظ وتأكد أن كل القطع موجودة.</small></div>
   <label>اسم القطعة<input id="e-n" maxlength="80" autocomplete="off" value="${esc(y.n)}" placeholder="مثال: طقم دوريكا"></label>
   <div class="calc" style="grid-template-columns:1fr 1fr;margin:0"><label>الوزن بالغرام<input id="e-w" inputmode="decimal" autocomplete="off" value="${y.w || ''}" placeholder="مثال: 42.5"></label>
   <label>العيار<select id="e-k">${[['', 'غير محدد'], [21, 21], [18, 18], [22, 22], [24, 24]].map(([v, t]) => `<option value="${v}" ${v === (y.k || '') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
@@ -333,7 +333,7 @@ function saveLook() {
   }, () => { Object.assign(fresh, add); settings.look = set.look; settings.heroTitle = set.heroTitle; settings.heroText = set.heroText; settings.storyText = set.storyText; settings.storyTitle = set.storyTitle });
 }
 function drawShots() {
-  $('#e-pics').innerHTML = shots.map((s, i) => `<div class="thumb big"><img src="${s.url || src(s.f)}" data-f="${esc(s.f || '')}" alt="صورة ${i + 1}">${i ? `<button type="button" data-first="${i}">خليها الرئيسية</button>` : '<span>الرئيسية</span>'}<button type="button" data-drop="${i}">احذف</button></div>`).join('');
+  $('#e-pics').innerHTML = shots.map((s, i) => `<div class="thumb big"><img src="${s.url || src(s.f)}" data-f="${esc(s.f || '')}" alt="صورة ${i + 1}">${demo(s) ? '' : s.mask ? `<button type="button" data-touch="${i}">عدّل القص</button><button type="button" data-orig="${i}">رجّع الخلفية</button>` : `<button type="button" data-clear="${i}">شيل الخلفية</button>`}${i ? `<button type="button" data-first="${i}">خليها الرئيسية</button>` : '<span>الرئيسية</span>'}<button type="button" data-drop="${i}">احذف</button></div>`).join('');
 }
 // تصغير الصورة قبل الرفع، وهذا هم يشيل معلومات الموقع الجغرافي منها
 async function shrink(file, max = 1500) {
@@ -346,16 +346,70 @@ async function shrink(file, max = 1500) {
     return c.toDataURL('image/jpeg', .84);
   } finally { URL.revokeObjectURL(url) }
 }
+// ===== إزالة الخلفية =====
+let cutter; const cutLib = () => cutter ||= import('./cut.js?v=12').catch(e => { cutter = null; throw e });
+const autoCut = () => store.get('mn-cut', true);
+async function toCanvas(url) {
+  const im = new Image(); im.crossOrigin = 'anonymous'; im.src = url; await im.decode();
+  const k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, c.width, c.height); return c;
+}
+// يرجع true إذا انشالت الخلفية. إذا ما نجحت، تبقى الصورة الأصلية
+async function clearBack(s) {
+  const lib = await cutLib(), from = s.orig || s.url || (fresh[s.f] || 'img/' + s.f);
+  const im = await toCanvas(from).catch(e => { if (!s.f || s.url) throw e; return toCanvas(`https://raw.githubusercontent.com/${SHOP.repo}/${SHOP.branch}/${SHOP.folder}img/${encodeURIComponent(s.f)}`) });
+  const mask = await lib.cut(im), url = mask && lib.place(im, mask); if (!url) return false;
+  s.orig = s.url || im.toDataURL('image/jpeg', .9); s.was = s.f; s.f = null; s.url = url; s.mask = mask; return true;
+}
+async function clearOne(i) {
+  const s = shots[i], msg = t => { if ($('#e-msg')) $('#e-msg').textContent = t }; $('#e-go').disabled = true; msg('جاري إزالة الخلفية. أول مرة تاخذ وقت أكثر.');
+  try { msg(await clearBack(s) ? 'انشالت الخلفية. إذا نقص شي من القطعة اضغط عدّل القص.' : 'ما قدرت أفرّق القطعة عن الخلفية بهذه الصورة. جرّب صورة أقرب.') }
+  catch { msg('ما اشتغلت إزالة الخلفية. تأكد من الإنترنت وجرّب مرة ثانية.') }
+  if ($('#e-pics')) { drawShots(); $('#e-go').disabled = false }
+}
+function keepBack(i) { const s = shots[i]; if (s.was) { s.f = s.was; s.url = undefined } else s.url = s.orig; s.mask = s.orig = s.was = null; drawShots() }
+// تعديل القص بالإصبع
+let touch = null;
+async function openTouch(i) {
+  const s = shots[i], im = await toCanvas(s.orig), v = $('#cut-c'); v.width = im.width; v.height = im.height;
+  touch = { s, im, mask: s.mask.slice(), back: [], mode: 'keep', last: null }; $('#cut').showModal(); setMode('keep'); paint();
+}
+const setMode = m => { touch.mode = m; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m)) };
+function paint(x0 = 0, y0 = 0, x1 = touch.im.width, y1 = touch.im.height) {
+  const { im, mask } = touch, g = $('#cut-c').getContext('2d'); x0 = Math.max(0, x0 | 0); y0 = Math.max(0, y0 | 0); x1 = Math.min(im.width, Math.ceil(x1)); y1 = Math.min(im.height, Math.ceil(y1)); if (x1 <= x0 || y1 <= y0) return;
+  const p = im.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0), d = p.data;
+  for (let j = y0, k = 0; j < y1; j++) for (let i = x0; i < x1; i++, k += 4) { const a = .2 + .8 * mask[j * im.width + i] / 255; d[k] = d[k] * a + 251 * (1 - a); d[k + 1] = d[k + 1] * a + 245 * (1 - a); d[k + 2] = d[k + 2] * a + 234 * (1 - a) }
+  g.putImageData(p, x0, y0);
+}
+function stroke(e) {
+  const v = $('#cut-c'), b = v.getBoundingClientRect(), k = v.width / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k, r = $('#cut-r').value * k, { im, mask, mode, last } = touch, W = im.width, to = mode === 'keep' ? 255 : 0;
+  const [lx, ly] = last || [x, y], n = Math.max(1, Math.ceil(Math.hypot(x - lx, y - ly) / (r / 3)));
+  for (let q = 0; q <= n; q++) { const cx = lx + (x - lx) * q / n, cy = ly + (y - ly) * q / n;
+    for (let j = Math.max(0, Math.ceil(cy - r)); j < Math.min(im.height, cy + r); j++) for (let i = Math.max(0, Math.ceil(cx - r)); i < Math.min(W, cx + r); i++) {
+      const f = Math.min(1, (r - Math.hypot(i - cx, j - cy)) / Math.max(1, r * .2)); if (f > 0) { const o = mask[j * W + i], t = to ? 255 * f : 255 * (1 - f); mask[j * W + i] = to ? Math.max(o, t) : Math.min(o, t) } } }
+  paint(Math.min(x, lx) - r, Math.min(y, ly) - r, Math.max(x, lx) + r, Math.max(y, ly) + r); touch.last = [x, y];
+}
+$('#cut-c').onpointerdown = e => { e.preventDefault(); if (touch.last) return; e.target.setPointerCapture(e.pointerId); touch.back.push(touch.mask.slice()); if (touch.back.length > 8) touch.back.shift(); stroke(e) };
+$('#cut-c').onpointermove = e => { if (touch?.last && e.isPrimary) stroke(e) };
+$('#cut-c').onpointerup = $('#cut-c').onpointercancel = () => { if (touch) touch.last = null };
+$('#cut').onclick = async e => {
+  const { id, dataset: d } = e.target; if (d.mode) setMode(d.mode);
+  if (id === 'cut-undo' && touch.back.length) { touch.mask = touch.back.pop(); paint() }
+  if (id === 'cut-x') $('#cut').close();
+  if (id === 'cut-ok') { const url = (await cutLib()).place(touch.im, touch.mask); if (!url) return toast('ما بقى شي من القطعة. اضغط تراجع'); touch.s.url = url; touch.s.mask = touch.mask; $('#cut').close(); drawShots() }
+};
+$('#cut').onclose = () => { touch = null };
+
 async function addShots(files) {
-  const msg = $('#e-msg'); let bad = 0, extra = 0;
+  const msg = $('#e-msg'), auto = $('#e-auto').checked; let bad = 0, extra = 0, kept = 0, fail = 0;
   $('#e-go').disabled = true; msg.textContent = 'جاري تجهيز الصور';
   for (const f of files) {
     if (shots.filter(s => !demo(s)).length >= 6) { extra++; continue }
-    try { const url = await shrink(f); if (editing?.demo) shots = shots.filter(s => !demo(s)); shots.push({ url }) } catch { bad++ }
+    try { const url = await shrink(f); if (editing?.demo) shots = shots.filter(s => !demo(s)); const s = { url }; shots.push(s); if (auto && !fail) { msg.textContent = 'جاري إزالة الخلفية. أول مرة تاخذ وقت أكثر.'; try { if (!await clearBack(s)) kept++ } catch { fail++ } if (!$('#e-pics')) return; drawShots() } } catch { bad++ }
   }
   if (!$('#e-pics')) return;
   drawShots(); $('#e-go').disabled = false;
-  msg.textContent = bad ? 'أكو صورة ما انفتحت. جرّب صورة JPG أو PNG.' : extra ? 'الحد 6 صور لكل قطعة.' : '';
+  msg.textContent = bad ? 'أكو صورة ما انفتحت. جرّب صورة JPG أو PNG.' : extra ? 'الحد 6 صور لكل قطعة.' : fail ? 'انضافت الصورة، بس ما اشتغلت إزالة الخلفية. جرّب زر شيل الخلفية.' : kept ? 'أكو صورة ما قدرت أفرّق القطعة عن خلفيتها، فبقت مثل ما هي.' : auto ? 'انشالت الخلفية. إذا نقص شي من القطعة اضغط عدّل القص.' : '';
 }
 const demo = s => editing?.demo && s.f;
 function readForm() {
@@ -374,7 +428,7 @@ function editPreview() {
   $('#e-out').innerHTML = t ? `<b>${num(t, 0)} دينار</b>هذا السعر يظهر للزبون، ${x.m ? `منه ${num(making(x), 0)} أجور` : 'بدون أجور'}` : !x.w ? 'اكتب الوزن حتى ينحسب السعر.' : !price.sell ? 'اكتب سعر اليوم أولاً حتى ينحسب السعر.' : 'السعر ينحسب لعيار 21 فقط. لهذه القطعة يظهر للزبون: اسألنا.';
 }
 async function saveItem() {
-  const msg = t => { if ($('#e-msg')) $('#e-msg').textContent = t }, { x, err } = readForm(), old = editing, mine = shots.map(s => ({ ...s }));
+  const msg = t => { if ($('#e-msg')) $('#e-msg').textContent = t }, { x, err } = readForm(), old = editing, mine = shots.map(({ f, url }) => ({ f, url }));
   if (err) return msg(err);
   if (!mine.length && !x.reel) return msg('أضف صورة أو رابط فيديو حتى يشوف الزبون القطعة.');
   const btn = $('#e-go'); btn.disabled = true; msg('جاري الحفظ. لا تغلق الصفحة.');
@@ -424,6 +478,7 @@ function route(first) {
   if (name === 'cats' && token()) { rows = cats().map(c => ({ o: c, n: c })); drawCats() }
   if (name === 'featured' && token()) { rows = featured().map(x => x.id); drawFeatured() }
   if (name === 'edit' && token()) { shots = (editing?.imgs || []).map(f => ({ f })); drawShots(); editPreview() }
+  $('#chat-btn').hidden = !!token() && ['admin', 'edit', 'look', 'cats', 'featured'].includes(name); if ($('#chat-btn').hidden) $('#chat').close();
   scrollTo(0, 0); if (first !== true) app.focus({ preventScroll: true });
 }
 let tm; const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => e.classList.remove('on'), 2200) };
@@ -454,7 +509,7 @@ app.addEventListener('input', e => {
   if (i.startsWith('a-')) $('#a-go').href = wa(`السلام عليكم${$('#a-n').value ? '، أنا ' + $('#a-n').value : ''}\n${$('#a-q').value}`);
 });
 app.addEventListener('submit', e => { e.preventDefault(); ({ ask: () => $('#a-go').click(), 'p-form': savePrice, 't-form': login, 'e-form': saveItem, 'l-form': saveLook })[e.target.id]?.() });
-app.addEventListener('change', e => { if (e.target.dataset.look) return pickLook(e.target.dataset.look, e.target.files[0]); if (e.target.id === 'e-file') { const l = [...e.target.files]; e.target.value = ''; addShots(l) } });
+app.addEventListener('change', e => { if (e.target.dataset.look) return pickLook(e.target.dataset.look, e.target.files[0]); if (e.target.id === 'e-auto') store.set('mn-cut', e.target.checked); if (e.target.id === 'e-file') { const l = [...e.target.files]; e.target.value = ''; addShots(l) } });
 app.addEventListener('click', e => {
   const { id, dataset: d } = e.target;
   if (id === 'p-exit') { store.set('mn-admin', ''); route() }
@@ -469,14 +524,42 @@ app.addEventListener('click', e => {
   if (id === 'h-go') saveFeatured();
   if (d.sold) markSold(e.target, d.sold);
   if (d.drop) { shots.splice(d.drop, 1); drawShots() }
+  if (d.clear) clearOne(+d.clear);
+  if (d.orig) keepBack(+d.orig);
+  if (d.touch) openTouch(+d.touch);
   if (d.first) { shots.unshift(...shots.splice(d.first, 1)); drawShots() }
 });
 // الصورة الجديدة تحتاج دقائق حتى توصل للموقع، فنجيبها من المصدر
-app.addEventListener('error', e => { const i = e.target, f = i.dataset?.f; if (f && !i.dataset.r) { i.dataset.r = 1; i.src = `https://raw.githubusercontent.com/${SHOP.repo}/${SHOP.branch}/${SHOP.folder}img/${encodeURIComponent(f)}` } }, true);
+document.addEventListener('error', e => { const i = e.target, f = i.dataset?.f; if (f && !i.dataset.r) { i.dataset.r = 1; i.src = `https://raw.githubusercontent.com/${SHOP.repo}/${SHOP.branch}/${SHOP.folder}img/${encodeURIComponent(f)}` } }, true);
 $('#insta-list').innerHTML = SHOP.instagrams.map(u => `<a href="https://www.instagram.com/${encodeURIComponent(u)}/" ${ext}>${ic('insta')}<bdi dir="ltr">@${esc(u)}</bdi></a>`).join('');
 document.addEventListener('click', e => { if (e.target.closest('[data-insta]')) { e.preventDefault(); $('#insta').showModal() } });
 $('#insta-x').onclick = () => $('#insta').close();
 $('#insta').onclick = e => { if (e.target.id === 'insta' || e.target.closest('#insta-list a')) $('#insta').close() };
+// ===== مساعد المحل =====
+const chat = $('#chat'), log = $('#chat-log');
+const bubble = (html, me) => { const e = document.createElement('div'); e.className = me ? 'me' : 'bot'; e.innerHTML = html; log.append(e); return e };
+function answer(text) {
+  const r = shopReply(text, { items: ITEMS, sell: price.sell, buy: price.buy, total, shop: SHOP, map });
+  const row = x => `<a class="hit" href="#item-${esc(x.id)}"><span class="thumb">${x.imgs.length ? photo(x, x.imgs[0]) : ''}</span><span><b>${esc(x.n)}</b><small>${x.sold ? 'انباعت' : weightText(x) + (total(x) ? `، ${num(total(x), 0)} دينار${x.m ? '' : ' بدون الأجور'}` : '')}</small></span></a>`;
+  return r.t.map(t => `<p>${esc(t)}</p>`).join('') + r.items.map(row).join('')
+    + (r.links.length || r.wa ? `<div class="row">${r.links.map(l => `<a class="btn line" href="${esc(l.href)}" ${l.out || l.insta ? ext : ''} ${l.insta ? 'data-insta' : ''}>${esc(l.label)}</a>`).join('')}${r.wa ? `<a class="btn wa" ${ext} href="${esc(wa('السلام عليكم، ' + text))}">${ic('wa')}اسأل بواتساب</a>` : ''}</div>` : '');
+}
+function send(text) {
+  text = text.trim(); if (!text) return;
+  bubble(`<p>${esc(text)}</p>`, 1); const e = bubble(answer(text)); $('#chat-in').value = '';
+  log.scrollTo({ top: e.previousElementSibling.offsetTop - log.offsetTop - 12, behavior: 'smooth' });
+}
+$('#chat-btn').onclick = () => {
+  if (!log.children.length) bubble(`<p>أهلاً بيك ب${SHOP.full}. أني مساعد تلقائي، اسألني عن الأسعار والقطع والمحل.</p><div class="row">${['شكد سعر الذهب اليوم؟', 'شنو القطع المتوفرة؟', 'وين المحل؟', 'عدكم توصيل؟'].map(q => `<button class="btn line" data-q="${q}">${q}</button>`).join('')}</div>`);
+  chat.show(); $('#chat-btn').classList.add('off'); if (matchMedia('(hover:hover)').matches) $('#chat-in').focus();
+};
+chat.onclose = () => { $('#chat-btn').classList.remove('off'); $('#chat-btn').focus({ preventScroll: true }) };
+chat.onkeydown = e => { if (e.key === 'Escape') chat.close() };
+chat.onclick = e => { const t = e.target.closest('[data-q],a'); if (e.target.closest('#chat-x')) return chat.close(); if (t?.dataset.q) send(t.dataset.q); else if (t?.getAttribute('href').startsWith('#') && innerWidth <= 560) chat.close() };
+$('#chat-form').onsubmit = e => { e.preventDefault(); send($('#chat-in').value) };
+// لوحة المفاتيح بالموبايل ما تغطي خانة الكتابة
+const fit = () => { const v = visualViewport; chat.style.setProperty('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px'); chat.style.setProperty('--vh', v.height + 'px') };
+if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); fit() }
 $('#menu-btn').onclick = () => $('#menu').showModal();
 $('#menu-x').onclick = () => $('#menu').close();
 $('#menu').onclick = e => { if (e.target.id === 'menu' || e.target.closest('a')) $('#menu').close() };
