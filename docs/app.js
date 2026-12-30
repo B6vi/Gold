@@ -93,7 +93,7 @@ const pages = {
 
   about: () => `<div class="page"><div class="story"><div><h1>من نحن</h1><p>${SHOP.full} للمجوهرات في النجف الأشرف، بالسوق الكبير، قيصرية عبد علي ناجي.</p>
   <p>نعرض الذهب الإيطالي مثل دوريكا وموناكو، والقطع الإماراتية، والأساور والبتوت. القطع الجديدة ننزلها أول بأول على إنستغرام مع الوزن.</p>
-  <div class="row"><a class="btn" href="${insta}" ${ext}>${ic('insta')}تابعنا على إنستغرام</a><a class="btn line" href="#contact">تواصل معنا</a></div></div>
+  <div class="row"><a class="btn" href="${insta}" ${ext} data-insta aria-haspopup="dialog">${ic('insta')}تابعنا على إنستغرام</a><a class="btn line" href="#contact">تواصل معنا</a></div></div>
   <div class="two">${shopPic('about1')}${shopPic('about2')}</div></div>${visit()}</div>`,
 
   admin: () => { const t = token(); return `<div class="page narrow"><h1>إدارة المحل</h1><p class="lead">هذه الصفحة لصاحب المحل فقط.</p>
@@ -135,7 +135,7 @@ const pages = {
 
   contact: () => `<div class="page narrow"><h1>تواصل معنا</h1><p class="lead">راسلونا أو اتصلوا بينا، ونجاوبكم على كل استفساراتكم.</p><div class="ways">
   ${SHOP.contacts.map((c, i) => `<div class="person"><span class="grow"><b>${esc(c.name)}</b><small><bdi dir="ltr">${c.phone}</bdi></small></span><a class="btn ${i ? 'line' : ''}" href="tel:${c.phone}" aria-label="اتصل بـ ${esc(c.name)}">${ic('phone')}اتصال</a>${c.wa ? `<a class="btn wa" href="https://wa.me/964${c.phone.slice(1)}?text=${encodeURIComponent('السلام عليكم')}" ${ext} aria-label="واتساب ${esc(c.name)}">${ic('wa')}واتساب</a>` : ''}</div>`).join('')}
-  <a href="${insta}" ${ext}>${ic('insta')}<span><b>إنستغرام</b><small><bdi dir="ltr">@${SHOP.instagram}</bdi></small></span></a>
+  <a href="${insta}" ${ext} data-insta aria-haspopup="dialog">${ic('insta')}<span><b>إنستغرام</b><small><bdi dir="ltr">@${SHOP.instagram}</bdi></small></span></a>
   <a href="${map}" ${ext}>${ic('pin')}<span><b>العنوان</b><small>${SHOP.address}</small></span></a>
   ${SHOP.delivery ? `<div>${ic('truck')}<span><b>التوصيل</b><small>${SHOP.delivery}</small></span></div>` : ''}
   <div>${ic('clock')}<span><b>الدوام</b><small>${SHOP.hours}</small></span></div></div></div>`,
@@ -401,7 +401,7 @@ async function login() {
 function favCount() { const b = $('#fav-n'); b.textContent = favs.length; b.hidden = !favs.length }
 function route(first) {
   const h = location.hash.slice(1), x = h.startsWith('item-') && ITEMS.find(i => 'item-' + i.id === h), ed = h.startsWith('edit-') && (h === 'edit-new' ? 'new' : ITEMS.find(i => 'edit-' + i.id === h)), name = x ? 'item' : ed ? 'edit' : h.startsWith('edit-') ? 'admin' : h !== 'item' && h !== 'edit' && Object.hasOwn(pages, h) ? h : 'home';
-  editing = ed && ed !== 'new' ? ed : null; app.innerHTML = pages[name](x || editing); $('#menu').close();
+  editing = ed && ed !== 'new' ? ed : null; app.innerHTML = pages[name](x || editing); $('#menu').close(); $('#insta').close();
   document.querySelectorAll('#menu nav a').forEach(a => a.hash === '#' + name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (name === 'jewellery') list();
   if (name === 'gold-price') { calc(); spot() }
@@ -416,7 +416,7 @@ let tm; const toast = t => { const e = $('#toast'); e.textContent = t; e.classLi
 
 $('#foot').innerHTML = `<div class="cols"><div><div class="brand">${SHOP.name}</div><p>${SHOP.full} للمجوهرات</p></div>
 <nav aria-label="روابط الموقع">${$('#menu nav').innerHTML}</nav>
-<div>${SHOP.contacts.map(c => `<p><a href="tel:${c.phone}">${esc(c.name)} <bdi dir="ltr">${c.phone}</bdi></a></p>`).join('')}<p>${SHOP.address}</p><p><a href="${insta}" ${ext}><bdi dir="ltr">@${SHOP.instagram}</bdi> على إنستغرام</a></p><p><a href="#admin">دخول صاحب المحل</a></p></div></div>`;
+<div>${SHOP.contacts.map(c => `<p><a href="tel:${c.phone}">${esc(c.name)} <bdi dir="ltr">${c.phone}</bdi></a></p>`).join('')}<p>${SHOP.address}</p><p><a href="${insta}" ${ext} data-insta aria-haspopup="dialog"><bdi dir="ltr">@${SHOP.instagram}</bdi> على إنستغرام</a></p><p><a href="#admin">دخول صاحب المحل</a></p></div></div>`;
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-cat],[data-fav],[data-rail],[data-copy]'); if (!t) return;
@@ -458,6 +458,10 @@ app.addEventListener('click', e => {
 });
 // الصورة الجديدة تحتاج دقائق حتى توصل للموقع، فنجيبها من المصدر
 app.addEventListener('error', e => { const i = e.target, f = i.dataset?.f; if (f && !i.dataset.r) { i.dataset.r = 1; i.src = `https://raw.githubusercontent.com/${SHOP.repo}/${SHOP.branch}/${SHOP.folder}img/${encodeURIComponent(f)}` } }, true);
+$('#insta-list').innerHTML = SHOP.instagrams.map(u => `<a href="https://www.instagram.com/${encodeURIComponent(u)}/" ${ext}>${ic('insta')}<bdi dir="ltr">@${esc(u)}</bdi></a>`).join('');
+document.addEventListener('click', e => { if (e.target.closest('[data-insta]')) { e.preventDefault(); $('#insta').showModal() } });
+$('#insta-x').onclick = () => $('#insta').close();
+$('#insta').onclick = e => { if (e.target.id === 'insta' || e.target.closest('#insta-list a')) $('#insta').close() };
 $('#menu-btn').onclick = () => $('#menu').showModal();
 $('#menu-x').onclick = () => $('#menu').close();
 $('#menu').onclick = e => { if (e.target.id === 'menu' || e.target.closest('a')) $('#menu').close() };

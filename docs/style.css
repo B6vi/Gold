@@ -152,3 +152,5 @@ fieldset{border:0;padding:0;margin:8px 0}legend{font-weight:500;padding:0 0 8px}
 .look{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);position:relative}.look img{width:100%;height:100%;object-fit:cover;border-radius:10px}.wide{aspect-ratio:16/10}.tall{width:150px;aspect-ratio:5/6}
 .story img{width:100%;aspect-ratio:5/6;object-fit:cover}
 .ways .person{flex-wrap:wrap;gap:10px}.person .grow{flex:1 1 150px}.person .grow{flex-basis:100%}.person .btn{flex:1}
+#insta{width:min(420px,calc(100vw - 32px));border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}#insta::backdrop{background:#1a120899}
+#insta .head{align-items:center;margin-bottom:16px}#insta h2{font-size:25px}#insta-list bdi{font-weight:600;font-size:17px}
