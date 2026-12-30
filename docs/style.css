@@ -154,3 +154,6 @@ fieldset{border:0;padding:0;margin:8px 0}legend{font-weight:500;padding:0 0 8px}
 .ways .person{flex-wrap:wrap;gap:10px}.person .grow{flex:1 1 150px}.person .grow{flex-basis:100%}.person .btn{flex:1}
 #insta{width:min(420px,calc(100vw - 32px));border:0;border-radius:16px;padding:20px;background:var(--bg);color:var(--ink)}#insta::backdrop{background:#1a120899}
 #insta .head{align-items:center;margin-bottom:16px}#insta h2{font-size:25px}#insta-list bdi{font-weight:600;font-size:17px}
+.sold{position:absolute;inset:auto 0 0;padding:9px 12px;background:#1d130be0;color:#f3dfb6;font:600 17px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;text-align:center}
+.pic:has(.sold) img{filter:brightness(.8) saturate(.75)}
+.line-row .open{display:flex;align-items:center;gap:12px;flex:1 1 190px}.ways .gone{display:inline-block;margin-inline-end:8px;padding:0 9px;border-radius:6px;background:var(--ink);color:var(--bg)}
