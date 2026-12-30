@@ -9,7 +9,7 @@ const reel = x => `https://www.instagram.com/reel/${encodeURIComponent(x.reel)}/
 let ITEMS = [], settings = { cats: [], featured: null, look: {} };
 // صور الواجهة: [الاسم، الوصف، الصورة الأصلية]
 const LOOK = [['hero', 'الصورة الكبيرة أول الموقع', 'hero.webp'], ['story1', 'الصفحة الرئيسية، التعريف بالمحل (1)', 'cuff.webp'], ['story2', 'الصفحة الرئيسية، التعريف بالمحل (2)', 'set.webp'], ['about1', 'صفحة من نحن (1)', 'trio.webp'], ['about2', 'صفحة من نحن (2)', 'neck.webp']];
-const HERO = { title: 'ذهب يليق بفرحتكم', text: 'أطقم وأساور وقلادات إيطالية وإماراتية من سوق النجف الكبير', story: 'محلنا بقيصرية عبد علي ناجي في النجف الأشرف. نعرض أطقم دوريكا وموناكو، وأساور وبتوت إيطالية، وقطع إماراتية مثل المرتعشة وكرسي جابر والتاج.' };
+const HERO = { storyTitle: 'شركة مدينة النجوم، بقلب السوق الكبير', title: 'ذهب يليق بفرحتكم', text: 'أطقم وأساور وقلادات إيطالية وإماراتية من سوق النجف الكبير', story: 'محلنا بقيصرية عبد علي ناجي في النجف الأشرف. نعرض أطقم دوريكا وموناكو، وأساور وبتوت إيطالية، وقطع إماراتية مثل المرتعشة وكرسي جابر والتاج.' };
 const look = k => settings.look[k] || LOOK.find(l => l[0] === k)[2];
 const shopPic = k => `<img src="${src(look(k))}" data-f="${esc(look(k))}" width="800" height="960" loading="lazy" alt="${settings.look[k] ? 'من محل ' + SHOP.name : 'مجوهرات ذهب، صورة توضيحية'}">`;
 const map = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('قيصرية عبد علي ناجي السوق الكبير النجف');
@@ -53,7 +53,7 @@ const pages = {
   ${featured().length ? `<section><div class="head"><h2>قطع مختارة</h2><div class="nav"><button class="ic" data-rail="1" aria-label="السابق">${ic('prev')}</button><button class="ic" data-rail="-1" aria-label="التالي">${ic('next')}</button></div></div>
     <div class="rail" tabindex="0" aria-label="قطع مختارة">${featured().map(x => card(x)).join('')}</div>${showNote(featured())}</section>` : ''}
   <section><div class="head"><h2>تسوّق حسب القسم</h2></div><div class="cats">${catTiles()}</div></section>
-  <section class="story"><div><h2>محمد علي الصائغ، بقلب السوق الكبير</h2>
+  <section class="story"><div><h2>${esc(settings.storyTitle || HERO.storyTitle)}</h2>
     <p>${esc(settings.storyText || HERO.story)}</p>
     <a class="btn" href="#about">تعرّف علينا</a></div>
     <div class="two">${shopPic('story1')}${shopPic('story2')}</div></section>
@@ -124,7 +124,7 @@ const pages = {
 
   look: () => token() ? `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>صور وكلام الواجهة</h1><p class="lead">اختر الصورة وشوف شكلها هنا، وبعدها اضغط احفظ.</p>
   <form id="l-form" class="stackb"><label>العنوان الكبير<input id="l-t" maxlength="50" autocomplete="off" value="${esc(settings.heroTitle || HERO.title)}"></label><label>الكلام تحت العنوان<textarea id="l-x" rows="2" maxlength="140">${esc(settings.heroText || HERO.text)}</textarea></label>
-  <label>التعريف بالمحل بالصفحة الرئيسية<textarea id="l-s" rows="4" maxlength="400">${esc(settings.storyText || HERO.story)}</textarea></label>
+  <label>عنوان التعريف بالمحل<input id="l-h" maxlength="60" autocomplete="off" value="${esc(settings.storyTitle || HERO.storyTitle)}"></label><label>نص التعريف بالمحل<textarea id="l-s" rows="4" maxlength="400">${esc(settings.storyText || HERO.story)}</textarea></label>
   <div id="l-pics" class="stackb"></div><button class="btn" id="l-go">احفظ الواجهة</button><p id="s-msg" role="status"></p></form></div>` : pages.admin(),
 
   cats: () => token() ? `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>الأقسام</h1><p class="lead">الترتيب هنا هو نفسه بالموقع. القسم اللي ما بيه قطع ما يظهر للزبائن.</p>
@@ -303,7 +303,7 @@ async function pickLook(k, file) {
   b.disabled = false;
 }
 function saveLook() {
-  const t = $('#l-t').value.trim(), x = $('#l-x').value.trim(), y = $('#l-s').value.trim(), stamp = Date.now().toString(36), mine = { ...looks }; let set, add;
+  const t = $('#l-t').value.trim(), x = $('#l-x').value.trim(), y = $('#l-s').value.trim(), h = $('#l-h').value.trim(), stamp = Date.now().toString(36), mine = { ...looks }; let set, add;
   saveSettings($('#l-go'), 'Update home page look', async read => {
     set = { ...await read('settings.json') }; const old = set.look || {}, next = { ...old }, files = []; add = {};
     for (const [k, u] of Object.entries(mine)) {
@@ -311,12 +311,13 @@ function saveLook() {
       delete next[k];
       if (u) { next[k] = `u-look-${k}-${stamp}.jpg`; add[next[k]] = u; files.push(['img/' + next[k], u.split(',')[1]]) }
     }
-    set.look = next; delete set.heroTitle; delete set.heroText; delete set.storyText;
+    set.look = next; delete set.heroTitle; delete set.heroText; delete set.storyText; delete set.storyTitle;
     if (t && t !== HERO.title) set.heroTitle = t;
     if (x && x !== HERO.text) set.heroText = x;
     if (y && y !== HERO.story) set.storyText = y;
+    if (h && h !== HERO.storyTitle) set.storyTitle = h;
     return [['settings.json', b64(JSON.stringify(set))], ...files];
-  }, () => { Object.assign(fresh, add); settings.look = set.look; settings.heroTitle = set.heroTitle; settings.heroText = set.heroText; settings.storyText = set.storyText });
+  }, () => { Object.assign(fresh, add); settings.look = set.look; settings.heroTitle = set.heroTitle; settings.heroText = set.heroText; settings.storyText = set.storyText; settings.storyTitle = set.storyTitle });
 }
 function drawShots() {
   $('#e-pics').innerHTML = shots.map((s, i) => `<div class="thumb big"><img src="${s.url || src(s.f)}" data-f="${esc(s.f || '')}" alt="صورة ${i + 1}">${i ? `<button type="button" data-first="${i}">خليها الرئيسية</button>` : '<span>الرئيسية</span>'}<button type="button" data-drop="${i}">احذف</button></div>`).join('');
