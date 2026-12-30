@@ -111,8 +111,8 @@ output b{display:block;font-size:30px;color:var(--deep);font-variant-numeric:tab
 .text>*+*{margin-top:16px}.text h2{margin-top:36px;font-size:27px}
 .bars{display:grid;gap:10px}.bars div{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:12px}
 .bars i{display:block;border-radius:8px;background:var(--gold);color:var(--on);font-style:normal;font-weight:600;padding:7px 12px}
-.ways{display:grid;gap:10px}.ways a,.ways div{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.ways a:hover{border-color:var(--gold)}.ways svg{color:var(--deep);width:28px;height:28px}.ways b,.ways small{display:block}.ways small{color:var(--mut);font-size:14px}
+.ways{display:grid;gap:10px}.ways>a,.ways>div{display:flex;align-items:center;gap:16px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ways>a:hover{border-color:var(--gold)}.ways>a>svg,.ways>div>svg{color:var(--deep);width:28px;height:28px}.ways b,.ways small{display:block}.ways small{color:var(--mut);font-size:14px}
 bdi{unicode-bidi:isolate}
 
 footer{border-top:1px solid var(--line);padding-block:32px;color:var(--mut)}
@@ -151,3 +151,4 @@ fieldset{border:0;padding:0;margin:8px 0}legend{font-weight:500;padding:0 0 8px}
 .hero.own img{height:100%;object-position:50% 40%}.hero.own::after{inset:25% 0 0;background:linear-gradient(transparent,#17100ad9 48%)}
 .look{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);position:relative}.look img{width:100%;height:100%;object-fit:cover;border-radius:10px}.wide{aspect-ratio:16/10}.tall{width:150px;aspect-ratio:5/6}
 .story img{width:100%;aspect-ratio:5/6;object-fit:cover}
+.ways .person{flex-wrap:wrap;gap:10px}.person .grow{flex:1 1 150px}.person:first-child .grow{flex-basis:100%}.person:first-child .btn{flex:1}
