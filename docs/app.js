@@ -91,7 +91,7 @@ const pages = {
   questions: () => `<div class="page narrow"><h1>أسئلتكم</h1><p class="lead">اكتب سؤالك، ونفتح لك واتساب والرسالة جاهزة للإرسال.</p>
   <form id="ask" class="stackb"><label>اسمك (اختياري)<input id="a-n" autocomplete="name"></label><label>سؤالك<textarea id="a-q" rows="5" required placeholder="مثال: شكد أجور التوصيل للبصرة؟"></textarea></label><a class="btn wa" id="a-go" ${ext} href="${wa('السلام عليكم')}">${ic('wa')}افتح واتساب بالسؤال</a></form></div>`,
 
-  about: () => `<div class="page"><div class="story"><div><h1>من نحن</h1><p>${SHOP.full} للمجوهرات، محل ${SHOP.owner} في النجف الأشرف، بالسوق الكبير، قيصرية عبد علي ناجي.</p>
+  about: () => `<div class="page"><div class="story"><div><h1>من نحن</h1><p>${SHOP.full} للمجوهرات في النجف الأشرف، بالسوق الكبير، قيصرية عبد علي ناجي.</p>
   <p>نعرض الذهب الإيطالي مثل دوريكا وموناكو، والقطع الإماراتية، والأساور والبتوت. القطع الجديدة ننزلها أول بأول على إنستغرام مع الوزن.</p>
   <div class="row"><a class="btn" href="${insta}" ${ext}>${ic('insta')}تابعنا على إنستغرام</a><a class="btn line" href="#contact">تواصل معنا</a></div></div>
   <div class="two">${shopPic('about1')}${shopPic('about2')}</div></div>${visit()}</div>`,
@@ -133,7 +133,7 @@ const pages = {
   featured: () => token() ? `<div class="page narrow"><a class="back" href="#admin">${ic('prev')}إدارة المحل</a><h1>قطع مختارة</h1><p class="lead">هذه القطع تظهر أول الصفحة الرئيسية بنفس هذا الترتيب.</p>
   <div id="rows" class="ways"></div><div class="stackb"><button class="btn" id="h-go">احفظ القطع المختارة</button><p id="s-msg" role="status"></p></div><section><h2>باقي القطع</h2><div id="rest" class="ways" style="margin-top:16px"></div></section></div>` : pages.admin(),
 
-  contact: () => `<div class="page narrow"><h1>تواصل معنا</h1><p class="lead">محمد علي يجاوبكم على الاتصال والرسائل.</p><div class="ways">
+  contact: () => `<div class="page narrow"><h1>تواصل معنا</h1><p class="lead">راسلونا أو اتصلوا بينا، ونجاوبكم على كل استفساراتكم.</p><div class="ways">
   <a href="${wa('السلام عليكم')}" ${ext}>${ic('wa')}<span><b>واتساب</b><small><bdi dir="ltr">${SHOP.phone}</bdi></small></span></a>
   <a href="tel:${SHOP.phone}">${ic('phone')}<span><b>اتصال</b><small><bdi dir="ltr">${SHOP.phone}</bdi></small></span></a>
   <a href="${insta}" ${ext}>${ic('insta')}<span><b>إنستغرام</b><small><bdi dir="ltr">@${SHOP.instagram}</bdi></small></span></a>
@@ -415,7 +415,7 @@ function route(first) {
 }
 let tm; const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => e.classList.remove('on'), 2200) };
 
-$('#foot').innerHTML = `<div class="cols"><div><div class="brand">${SHOP.name}</div><p>${SHOP.full} للمجوهرات، ${SHOP.owner}</p></div>
+$('#foot').innerHTML = `<div class="cols"><div><div class="brand">${SHOP.name}</div><p>${SHOP.full} للمجوهرات</p></div>
 <nav aria-label="روابط الموقع">${$('#menu nav').innerHTML}</nav>
 <div><p><a href="tel:${SHOP.phone}"><bdi dir="ltr">${SHOP.phone}</bdi></a></p><p>${SHOP.address}</p><p><a href="${insta}" ${ext}><bdi dir="ltr">@${SHOP.instagram}</bdi> على إنستغرام</a></p><p><a href="#admin">دخول صاحب المحل</a></p></div></div>`;
 

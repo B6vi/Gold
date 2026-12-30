@@ -2,7 +2,6 @@
 const SHOP = {
   name: 'مدينة النجوم',
   full: 'شركة مدينة النجوم',
-  owner: 'محمد علي الصائغ',
   phone: '07832127509',
   whatsapp: '9647832127509',
   instagram: 'b6.vi',
