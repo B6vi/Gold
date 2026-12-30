@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f7f2e8">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header class="top">
@@ -33,20 +33,6 @@
 </dialog>
 <main id="app" tabindex="-1"></main>
 <footer id="foot"></footer>
-<button id="chat-btn" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-chat"/></svg>اسألنا</button>
-<dialog id="chat" aria-labelledby="chat-t">
-  <div class="head"><h2 id="chat-t">مساعد المحل</h2><button class="ic" id="chat-x" aria-label="إغلاق"><svg><use href="#i-x"/></svg></button></div>
-  <div id="chat-log" role="log" aria-live="polite" tabindex="0" aria-label="المحادثة"></div>
-  <form id="chat-form"><input id="chat-in" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="سؤالك" placeholder="اكتب سؤالك"><button class="btn">إرسال</button></form>
-</dialog>
-<dialog id="cut" aria-labelledby="cut-t">
-  <div class="head"><h2 id="cut-t">عدّل القص</h2><button class="ic" id="cut-x" aria-label="إغلاق"><svg style="pointer-events:none"><use href="#i-x"/></svg></button></div>
-  <p class="note">الجزء الباهت محذوف. مرّر إصبعك حتى ترجّع قطعة ناقصة أو تمسح الزايد.</p>
-  <canvas id="cut-c"></canvas>
-  <div class="row"><button class="btn line" data-mode="keep">رجّع للقطعة</button><button class="btn line" data-mode="erase">امسح الزايد</button><button class="btn line" id="cut-undo">تراجع</button></div>
-  <label>حجم الفرشاة<input id="cut-r" type="range" min="4" max="40" value="14"></label>
-  <button class="btn" id="cut-ok">تمام، استخدمها</button>
-</dialog>
 <div id="toast" role="status"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,7 +48,6 @@
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.5-6.500z"/></symbol>
   <symbol id="i-insta" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.7"/><path d="M16.5 7.500h.01"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.500h16v11H11l-4.500 4v-4H4z"/><path d="M8 9.500h8M8 12.500h5"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
@@ -76,8 +61,7 @@
   <symbol id="c-5" viewBox="0 0 48 48"><path d="M14 10h20l8 10-18 20L6 20zM6 20h36M18 20l6 20 6-20-6-10z"/></symbol>
   <symbol id="c-6" viewBox="0 0 48 48"><path d="M8 35V17l8 8 8-14 8 14 8-8v18zM8 40h32"/></symbol>
 </svg>
-<script src="data.js?v=12"></script>
-<script src="chat.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
